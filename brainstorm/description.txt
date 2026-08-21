@@ -1,0 +1,29 @@
+Paperbloom is a personal digital library that connects a user's physical book collection with a simple mobile/web app. Users can scan the ISBN or barcode of a physical book to identify it and instantly check whether they already own it. If the book isn't in their collection, they can add it to their Paperbloom library along with its details.
+The primary use case is bookstores and book shopping — instead of wondering “Do I already have this book?”, users can simply scan it and know immediately.
+Paperbloom is intended to feel like a digital companion to a physical bookshelf, helping users keep track of what they own without requiring them to manually maintain a catalogue.
+
+🎯 Current Creation Goal
+The current goal is to build the Paperbloom MVP, focusing exclusively on the core book-scanning and library experience.
+
+                    PAPERBLOOM
+                        │
+              ┌─────────┴─────────┐
+              │                   │
+          Scan Book          My Library
+              │                   │
+        Scan ISBN/barcode     Search / Browse
+              │                   │
+       Fetch book details       Book
+              │                 Details
+              ↓
+       Check My Library
+              │
+       ┌──────┴──────┐
+       │             │
+    OWNED         NOT OWNED
+       │             │
+       ↓             ↓
+  "You own it"   Book details
+                     │
+                     ↓
+               + Add to Library
