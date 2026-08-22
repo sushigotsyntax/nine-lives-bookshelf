@@ -1,0 +1,10 @@
+{
+  "name": "Paperbloom",
+  "short_name": "Paperbloom",
+  "description": "Find books and build your library.",
+  "start_url": "./",
+  "display": "standalone",
+  "theme_color": "#d9d4e5",
+  "background_color": "#d9d4e5",
+  "icons": [{"src": "icons/paperbloom.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}

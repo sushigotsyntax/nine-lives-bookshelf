@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Paperbloom — Scan a Book</title>
+    <title>Paperbloom — Find a book</title>
+
+    <meta name="theme-color" content="#fbf7f2">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/paperbloom.svg" type="image/svg+xml">
 
     <link
         rel="stylesheet"
@@ -19,82 +20,81 @@
 
 <body>
 
-    <div class="page-shell">
+<div class="page-shell">
 
-        <!-- Decorative background -->
-        <div class="background-decoration decoration-one">✦</div>
-        <div class="background-decoration decoration-two">✦</div>
-        <div class="background-decoration decoration-three">✧</div>
+    <div class="background-decoration decoration-one">✦</div>
+    <div class="background-decoration decoration-two">✦</div>
+    <div class="background-decoration decoration-three">✧</div>
 
-        <!-- Navigation -->
-        <header class="navbar">
+    <header class="navbar">
+        <a href="#" class="brand" aria-label="Paperbloom home">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 512 512" focusable="false">
+                    <circle cx="104" cy="118" r="58" fill="#d8ecfb" opacity=".9"/>
+                    <path d="M156 235v-94l66 47c22-12 46-12 68 0l66-47v94c17 23 26 51 26 81 0 77-57 128-126 128s-126-51-126-128c0-30 9-58 26-81Z" fill="#cbbaf2"/>
+                    <path d="M156 141l66 47M356 141l-66 47" fill="none" stroke="#8d79c7" stroke-width="13" stroke-linejoin="round"/>
+                    <ellipse cx="212" cy="284" rx="13" ry="17" fill="#51436f"/>
+                    <ellipse cx="300" cy="284" rx="13" ry="17" fill="#51436f"/>
+                    <path d="M249 307h14l-7 7Z" fill="#ef9fc8"/>
+                    <path d="M256 315v10m0 0c-10 12-21 6-25 0m25 0c10 12 21 6 25 0" fill="none" stroke="#51436f" stroke-width="7" stroke-linecap="round"/>
+                    <path d="M152 333c35-20 70-17 104 9 34-26 69-29 104-9v96c-35-20-70-17-104 9-34-26-69-29-104-9v-96Z" fill="#8eb8eb"/>
+                    <path d="M256 342v96" stroke="#fdf8ff" stroke-width="10" stroke-linecap="round"/>
+                    <circle cx="171" cy="318" r="10" fill="#f4b6d2" opacity=".8"/>
+                    <circle cx="341" cy="318" r="10" fill="#f4b6d2" opacity=".8"/>
+                </svg>
+            </span>
+            <span class="brand-name">paperbloom</span>
+        </a>
 
-            <a href="#" class="brand">
-                <span class="brand-mark">✦</span>
-                <span class="brand-name">paperbloom</span>
-            </a>
+        <button
+            class="icon-button"
+            type="button"
+            aria-label="Settings"
+            title="Settings"
+        >
+            ⚙
+        </button>
+    </header>
 
-            <nav class="nav-actions">
-                <button
-                    class="icon-button"
-                    type="button"
-                    aria-label="Settings"
-                    title="Settings"
-                >
-                    ⚙
-                </button>
-            </nav>
+    <main class="scanner-page">
 
-        </header>
+        <section class="intro">
+            <span class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                Add to your library
+            </span>
 
+            <h1>Find a book by its cover</h1>
 
-        <!-- Main -->
-        <main class="scanner-page">
+            <p>
+                Take a photo or upload an image and let Paperbloom
+                find the book for you.
+            </p>
+        </section>
 
-            <section class="intro">
+        <section class="scanner-layout">
 
-                <span class="eyebrow">
-                    <span class="eyebrow-dot"></span>
-                    Add to your library
-                </span>
-
-                <h1>Scan a book</h1>
-
-                <p>
-                    Point your camera at the ISBN barcode
-                    and let Paperbloom find the book for you.
-                </p>
-
-            </section>
-
-
-            <!-- Scanner card -->
+            <!-- Scanner -->
             <section class="scanner-card">
 
                 <div class="scanner-header">
-
-                    <div>
-                        <span class="scanner-label">
-                            Book scanner
-                        </span>
-
-                        <span
-                            id="scannerStatus"
-                            class="scanner-status"
-                        >
-                            Camera ready
-                        </span>
+                    <div class="scanner-heading">
+                        <div class="scanner-title-row">
+                            <span class="scanner-icon">▢</span>
+                            <div>
+                                <h2>Book cover scanner</h2>
+                                <p>Capture or upload a clear image of the front cover</p>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="status-indicator">
-                        <span class="status-dot"></span>
-                    </div>
-
+                    <span id="scannerStatus" class="ready-badge">
+                        <span class="ready-dot"></span>
+                        Ready
+                    </span>
                 </div>
 
-
-                <!-- Camera -->
-                <div class="camera-container">
+                <div class="camera-container" id="cameraContainer">
 
                     <video
                         id="cameraPreview"
@@ -104,127 +104,215 @@
                         playsinline
                     ></video>
 
-                    <div
-                        id="cameraPlaceholder"
-                        class="camera-placeholder"
-                    >
-                        <div class="placeholder-icon">
-                            ✦
-                        </div>
-
+                    <div id="cameraPlaceholder" class="camera-placeholder">
+                        <div class="placeholder-icon">✦</div>
                         <strong>Ready when you are</strong>
-
-                        <span>
-                            Your camera preview will appear here
-                        </span>
+                        <span>Your camera preview will appear here</span>
                     </div>
 
-
-                    <!-- Dark overlay -->
                     <div class="camera-overlay"></div>
 
-
-                    <!-- ISBN scanning frame -->
-                    <div
-                        id="isbnFrame"
-                        class="scan-frame"
-                    >
-
-                        <div class="corner top-left"></div>
-                        <div class="corner top-right"></div>
-                        <div class="corner bottom-left"></div>
-                        <div class="corner bottom-right"></div>
-
-                        <div class="scan-line"></div>
-
-                        <div class="frame-label">
-                            <span>ISBN</span>
-                        </div>
-
+                    <div id="coverFrame" class="cover-frame">
+                        <div class="cover-frame-inner"></div>
                     </div>
-
-
-                    <!-- Cover scanning state -->
-                    <div
-                        id="coverFrame"
-                        class="cover-frame hidden"
-                    >
-                        <div class="cover-frame-inner">
-                            <span>Position the book cover here</span>
-                        </div>
-                    </div>
-
 
                     <div class="camera-hint">
-                        <span class="hint-icon">⌁</span>
-                        Keep the barcode inside the frame
+                        <span>✦</span>
+                        Position the full book cover inside the frame
                     </div>
 
                 </div>
 
-
-                <!-- Controls -->
                 <div class="scanner-controls">
 
                     <button
-                        id="scanButton"
+                        id="captureButton"
                         class="primary-button"
                         type="button"
                     >
-                        <span class="button-icon">⌁</span>
-                        <span>Scan ISBN</span>
+                        <span class="button-icon">▣</span>
+                        <span>Capture from camera</span>
                     </button>
 
                     <button
-                        id="coverButton"
+                        id="uploadButton"
                         class="secondary-button"
                         type="button"
                     >
-                        <span class="button-icon">▧</span>
-                        <span>Scan the book cover</span>
+                        <span class="button-icon">↑</span>
+                        <span>Upload image</span>
+                    </button>
+
+                    <input
+                        id="imageInput"
+                        type="file"
+                        accept="image/*"
+                        hidden
+                    >
+
+                    <button
+                        id="retakeButton"
+                        class="secondary-button hidden"
+                        type="button"
+                        title="Reset scanner"
+                    >
+                        Reset
                     </button>
 
                 </div>
 
+                <form id="manualSearchForm" class="manual-search-form">
+                    <label>Book title<input id="manualTitle" name="title" type="text" placeholder="Book title" required></label>
+                    <label>Author <span>(optional)</span><input id="manualAuthor" name="author" type="text" placeholder="Author (optional)"></label>
+                    <button class="primary-button" type="submit">Find book</button>
+                </form>
 
-                <!-- Camera error -->
+                <div class="tips-card">
+                    <div class="tips-icon">♧</div>
+
+                    <div>
+                        <strong>Tips for best results</strong>
+
+                        <div class="tips-list">
+                            <span>• Good lighting</span>
+                            <span>• Include the full cover</span>
+                            <span>• Avoid glare and blur</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="privacy-note">
+                    <span>♧</span>
+                    We only use the image to find your book details.
+                </p>
+
                 <div
                     id="cameraError"
                     class="camera-error hidden"
+                    role="alert"
                 >
                     <span class="error-icon">!</span>
-
-                    <div>
-                        <strong>Camera access unavailable</strong>
-                        <p>
-                            Please allow camera access in your browser
-                            and try again.
-                        </p>
-                    </div>
+                    <div id="cameraErrorText"></div>
                 </div>
 
             </section>
 
 
-            <!-- Small helper -->
-            <p class="privacy-note">
-                <span>✦</span>
-                Your camera is used only while scanning.
-            </p>
+            <!-- Result -->
+            <section class="result-card" aria-live="polite">
 
-        </main>
+                <div class="result-header">
+                    <div>
+                        <span class="result-icon">✦</span>
 
+                        <div>
+                            <h2 id="resultHeading">Book found!</h2>
+                            <p id="resultSubheading">
+                                Looks like we found your book.
+                            </p>
+                        </div>
+                    </div>
 
-        <footer class="footer">
-            <span>paperbloom</span>
-            <span class="footer-flower">✿</span>
-            <span>build your little library</span>
-        </footer>
+                    <button
+                        id="favoriteButton"
+                        class="favorite-button"
+                        type="button"
+                        aria-label="Save as favorite"
+                        title="Save as favorite"
+                    >
+                        ♡
+                    </button>
+                </div>
 
-    </div>
+                <div id="resultEmpty" class="result-empty">
+                    <div class="empty-icon">▣</div>
+                    <strong>No book yet</strong>
+                    <p>
+                        Capture or upload a picture of the book cover
+                        to see the details here.
+                    </p>
+                </div>
 
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="js/scanner.js"></script>
+                <div id="resultContent" class="result-content hidden">
+
+                    <div class="book-summary">
+
+                        <div class="book-cover-wrap">
+                            <img
+                                id="resultCover"
+                                class="result-cover"
+                                src=""
+                                alt="Book cover"
+                            >
+                        </div>
+
+                        <div class="book-info">
+                            <h3 id="resultTitle">Book title</h3>
+                            <p id="resultAuthor">by Author</p>
+
+                            <div class="book-pills">
+                                <span id="resultYear">—</span>
+                                <span id="resultType">Book</span>
+                                <span id="resultPages">—</span>
+                            </div>
+
+                            <p id="resultDescription" class="book-description">
+                            We found a likely match from your search.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="result-actions">
+                        <button
+                            id="editResultButton"
+                            class="secondary-button"
+                            type="button"
+                        >
+                            <span>✎</span>
+                            Edit details
+                        </button>
+
+                        <button
+                            id="addBookButton"
+                            class="primary-button"
+                            type="button"
+                        >
+                            <span>▥</span>
+                            Add to my library
+                        </button>
+                    </div>
+
+                </div>
+
+                <div id="resultLoading" class="result-loading hidden">
+                    <div class="loading-sparkle">✦</div>
+                    <strong id="loadingTitle">Reading your cover...</strong>
+                    <p id="loadingText">
+                        This can take a few seconds on a laptop camera.
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+        <p class="help-note">
+            <span>?</span>
+            Having trouble? Try uploading a clearer photo.
+        </p>
+
+    </main>
+
+    <footer class="footer">
+        <span>paperbloom</span>
+        <span class="footer-flower">✿</span>
+        <span>build your little library</span>
+    </footer>
+
+</div>
+
+<script type="module" src="js/scanner.js"></script>
 
 </body>
 </html>
