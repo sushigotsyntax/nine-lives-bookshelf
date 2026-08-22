@@ -1,0 +1,53 @@
+# =========================
+# Python / Backend
+# =========================
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables / secrets
+.env
+.env.*
+
+# Test / coverage files
+.pytest_cache/
+.coverage
+htmlcov/
+
+# =========================
+# Frontend
+# =========================
+
+# Node dependencies (if we use any tooling later)
+node_modules/
+
+# Build output
+dist/
+build/
+
+# =========================
+# OS / Editor
+# =========================
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/
+
+# =========================
+# Project-specific
+# =========================
+
+*.log
