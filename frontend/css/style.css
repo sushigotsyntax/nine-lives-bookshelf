@@ -1,0 +1,903 @@
+:root {
+    --lavender: #c8b6f2;
+    --lavender-dark: #8b72c9;
+    --pink: #f3b6d2;
+    --pink-light: #f9dceb;
+    --blue: #afcdf5;
+    --background: #faf8fc;
+    --text: #29263d;
+    --muted: #77718a;
+    --white: #ffffff;
+
+    --border: rgba(139, 114, 201, 0.16);
+
+    --shadow:
+        0 20px 55px rgba(79, 62, 115, 0.10);
+
+    --soft-shadow:
+        0 8px 25px rgba(79, 62, 115, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(
+            circle at 10% 10%,
+            rgba(243, 182, 210, 0.24),
+            transparent 27%
+        ),
+        radial-gradient(
+            circle at 90% 20%,
+            rgba(175, 205, 245, 0.22),
+            transparent 28%
+        ),
+        var(--background);
+
+    color: var(--text);
+
+    font-family:
+        "DM Sans",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+}
+
+button,
+a {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.page-shell {
+    position: relative;
+    min-height: 100vh;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 28px;
+
+    overflow: hidden;
+}
+
+
+/* --------------------------------
+   Decorative elements
+-------------------------------- */
+
+.background-decoration {
+    position: fixed;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+
+    color: var(--lavender);
+    opacity: 0.35;
+}
+
+.decoration-one {
+    top: 20%;
+    left: 4%;
+    font-size: 18px;
+}
+
+.decoration-two {
+    top: 67%;
+    right: 7%;
+    color: var(--pink);
+    font-size: 24px;
+}
+
+.decoration-three {
+    top: 37%;
+    right: 3%;
+    color: var(--blue);
+    font-size: 17px;
+}
+
+
+/* --------------------------------
+   Navbar
+-------------------------------- */
+
+.navbar {
+    position: relative;
+    z-index: 5;
+
+    height: 88px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    color: var(--text);
+    text-decoration: none;
+}
+
+.brand-mark {
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--pink-light),
+            var(--lavender),
+            var(--blue)
+        );
+
+    color: var(--lavender-dark);
+
+    font-size: 16px;
+
+    box-shadow: var(--soft-shadow);
+}
+
+.brand-name {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+}
+
+.icon-button {
+    width: 40px;
+    height: 40px;
+
+    border: 1px solid var(--border);
+    border-radius: 13px;
+
+    background: rgba(255, 255, 255, 0.65);
+
+    color: var(--muted);
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+}
+
+.icon-button:hover {
+    transform: translateY(-1px);
+    background: var(--white);
+}
+
+
+/* --------------------------------
+   Intro
+-------------------------------- */
+
+.scanner-page {
+    position: relative;
+    z-index: 2;
+
+    width: min(100%, 820px);
+
+    margin: 54px auto 0;
+}
+
+.intro {
+    text-align: center;
+    margin-bottom: 34px;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 12px;
+
+    color: var(--lavender-dark);
+
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.eyebrow-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: var(--pink);
+}
+
+.intro h1 {
+    font-family:
+        "Playfair Display",
+        Georgia,
+        serif;
+
+    font-size: clamp(38px, 6vw, 58px);
+    line-height: 1.05;
+
+    font-weight: 600;
+    letter-spacing: -1.7px;
+
+    margin-bottom: 14px;
+}
+
+.intro p {
+    max-width: 510px;
+    margin: 0 auto;
+
+    color: var(--muted);
+
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+
+/* --------------------------------
+   Scanner card
+-------------------------------- */
+
+.scanner-card {
+    padding: 18px;
+
+    border: 1px solid var(--border);
+    border-radius: 30px;
+
+    background: rgba(255, 255, 255, 0.72);
+
+    box-shadow: var(--shadow);
+
+    backdrop-filter: blur(18px);
+}
+
+.scanner-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 4px 7px 15px;
+}
+
+.scanner-header > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.scanner-label {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.scanner-status {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.status-indicator {
+    width: 30px;
+    height: 30px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: rgba(200, 182, 242, 0.15);
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: var(--lavender-dark);
+
+    box-shadow: 0 0 0 5px rgba(200, 182, 242, 0.17);
+}
+
+
+/* --------------------------------
+   Camera
+-------------------------------- */
+
+.camera-container {
+    position: relative;
+
+    height: min(58vh, 510px);
+    min-height: 380px;
+
+    overflow: hidden;
+
+    border-radius: 23px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #e9e3f5,
+            #e5eefa 50%,
+            #f8e4ee
+        );
+}
+
+.camera-preview {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    opacity: 0;
+
+    transition: opacity 0.4s ease;
+}
+
+.camera-preview.active {
+    opacity: 1;
+}
+
+.camera-placeholder {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    color: var(--text);
+}
+
+.placeholder-icon {
+    width: 64px;
+    height: 64px;
+
+    display: grid;
+    place-items: center;
+
+    margin-bottom: 8px;
+
+    border-radius: 22px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(243, 182, 210, 0.65),
+            rgba(200, 182, 242, 0.8),
+            rgba(175, 205, 245, 0.65)
+        );
+
+    color: var(--lavender-dark);
+
+    font-size: 25px;
+
+    box-shadow: var(--soft-shadow);
+}
+
+.camera-placeholder strong {
+    font-size: 15px;
+}
+
+.camera-placeholder span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.camera-placeholder.hidden {
+    display: none;
+}
+
+.camera-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    pointer-events: none;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(24, 21, 39, 0.20),
+            transparent 24%,
+            transparent 72%,
+            rgba(24, 21, 39, 0.32)
+        );
+
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.camera-container.scanning .camera-overlay {
+    opacity: 1;
+}
+
+
+/* --------------------------------
+   ISBN frame
+-------------------------------- */
+
+.scan-frame {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: min(78%, 580px);
+    height: 145px;
+
+    transform: translate(-50%, -50%);
+
+    z-index: 4;
+
+    pointer-events: none;
+}
+
+.corner {
+    position: absolute;
+
+    width: 31px;
+    height: 31px;
+
+    border-color: rgba(255, 255, 255, 0.92);
+    border-style: solid;
+
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.18));
+}
+
+.top-left {
+    top: 0;
+    left: 0;
+    border-width: 3px 0 0 3px;
+    border-radius: 8px 0 0 0;
+}
+
+.top-right {
+    top: 0;
+    right: 0;
+    border-width: 3px 3px 0 0;
+    border-radius: 0 8px 0 0;
+}
+
+.bottom-left {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 3px 3px;
+    border-radius: 0 0 0 8px;
+}
+
+.bottom-right {
+    right: 0;
+    bottom: 0;
+    border-width: 0 3px 3px 0;
+    border-radius: 0 0 8px 0;
+}
+
+.scan-line {
+    position: absolute;
+
+    left: 4%;
+    right: 4%;
+    top: 50%;
+
+    height: 2px;
+
+    border-radius: 99px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            var(--pink),
+            white,
+            var(--blue),
+            transparent
+        );
+
+    opacity: 0;
+
+    box-shadow:
+        0 0 14px rgba(243, 182, 210, 0.8),
+        0 0 25px rgba(175, 205, 245, 0.5);
+}
+
+.scanning .scan-line {
+    opacity: 1;
+
+    animation:
+        scanLine 2.2s ease-in-out infinite;
+}
+
+@keyframes scanLine {
+    0% {
+        transform: translateY(-52px);
+    }
+
+    50% {
+        transform: translateY(52px);
+    }
+
+    100% {
+        transform: translateY(-52px);
+    }
+}
+
+.frame-label {
+    position: absolute;
+
+    top: -29px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    padding: 5px 10px;
+
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+
+    background: rgba(41, 38, 61, 0.45);
+
+    color: white;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+
+/* --------------------------------
+   Cover scanner
+-------------------------------- */
+
+.cover-frame {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: 235px;
+    height: 330px;
+
+    transform: translate(-50%, -50%);
+
+    z-index: 4;
+
+    padding: 9px;
+
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 13px;
+
+    box-shadow:
+        0 0 0 999px rgba(20, 18, 30, 0.18),
+        0 10px 40px rgba(0, 0, 0, 0.12);
+}
+
+.cover-frame-inner {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    padding: 15px;
+
+    border: 1px dashed rgba(255, 255, 255, 0.6);
+    border-radius: 6px;
+
+    color: white;
+
+    text-align: center;
+    font-size: 11px;
+
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.hidden {
+    display: none !important;
+}
+
+
+/* --------------------------------
+   Camera hint
+-------------------------------- */
+
+.camera-hint {
+    position: absolute;
+
+    bottom: 18px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    z-index: 5;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    width: max-content;
+    max-width: calc(100% - 30px);
+
+    padding: 8px 13px;
+
+    border-radius: 999px;
+
+    background: rgba(41, 38, 61, 0.55);
+
+    color: white;
+
+    font-size: 10px;
+
+    backdrop-filter: blur(10px);
+}
+
+.hint-icon {
+    color: var(--pink);
+    font-size: 13px;
+}
+
+
+/* --------------------------------
+   Buttons
+-------------------------------- */
+
+.scanner-controls {
+    display: flex;
+    gap: 10px;
+
+    margin-top: 14px;
+}
+
+.primary-button,
+.secondary-button {
+    min-height: 52px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    border-radius: 16px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+.primary-button {
+    flex: 1;
+
+    border: 0;
+
+    background:
+        linear-gradient(
+            100deg,
+            var(--lavender),
+            #d4c5f5
+        );
+
+    color: var(--text);
+
+    box-shadow:
+        0 8px 20px rgba(139, 114, 201, 0.18);
+}
+
+.primary-button:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 12px 25px rgba(139, 114, 201, 0.24);
+}
+
+.primary-button.active {
+    background:
+        linear-gradient(
+            100deg,
+            var(--pink-light),
+            var(--pink)
+        );
+}
+
+.secondary-button {
+    flex: 1;
+
+    border: 1px solid var(--border);
+
+    background: rgba(255, 255, 255, 0.72);
+
+    color: var(--text);
+}
+
+.secondary-button:hover {
+    transform: translateY(-2px);
+    background: white;
+}
+
+.button-icon {
+    color: var(--lavender-dark);
+    font-size: 17px;
+}
+
+
+/* --------------------------------
+   Error
+-------------------------------- */
+
+.camera-error {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    margin-top: 12px;
+    padding: 13px 15px;
+
+    border: 1px solid rgba(243, 182, 210, 0.6);
+    border-radius: 15px;
+
+    background: var(--pink-light);
+
+    font-size: 12px;
+}
+
+.camera-error strong {
+    display: block;
+    margin-bottom: 2px;
+}
+
+.camera-error p {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.error-icon {
+    width: 27px;
+    height: 27px;
+
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: var(--pink);
+
+    font-weight: 700;
+}
+
+
+/* --------------------------------
+   Privacy / Footer
+-------------------------------- */
+
+.privacy-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    margin-top: 18px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+}
+
+.privacy-note span {
+    color: var(--lavender-dark);
+}
+
+.footer {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 48px 0 30px;
+
+    color: #a39daf;
+
+    font-size: 10px;
+}
+
+.footer-flower {
+    color: var(--pink);
+}
+
+
+/* --------------------------------
+   Responsive
+-------------------------------- */
+
+@media (max-width: 650px) {
+
+    .page-shell {
+        padding: 0 15px;
+    }
+
+    .navbar {
+        height: 72px;
+    }
+
+    .scanner-page {
+        margin-top: 30px;
+    }
+
+    .intro {
+        margin-bottom: 24px;
+    }
+
+    .intro h1 {
+        font-size: 42px;
+    }
+
+    .intro p {
+        font-size: 13px;
+    }
+
+    .scanner-card {
+        padding: 12px;
+        border-radius: 23px;
+    }
+
+    .camera-container {
+        height: 58vh;
+        min-height: 400px;
+        border-radius: 17px;
+    }
+
+    .scan-frame {
+        width: 84%;
+        height: 120px;
+    }
+
+    .scanner-controls {
+        flex-direction: column;
+    }
+
+    .primary-button,
+    .secondary-button {
+        min-height: 50px;
+    }
+
+    .cover-frame {
+        width: 190px;
+        height: 275px;
+    }
+}

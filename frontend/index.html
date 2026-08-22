@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Paperbloom — Scan a Book</title>
+
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap"
+    >
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="page-shell">
+
+        <!-- Decorative background -->
+        <div class="background-decoration decoration-one">✦</div>
+        <div class="background-decoration decoration-two">✦</div>
+        <div class="background-decoration decoration-three">✧</div>
+
+        <!-- Navigation -->
+        <header class="navbar">
+
+            <a href="#" class="brand">
+                <span class="brand-mark">✦</span>
+                <span class="brand-name">paperbloom</span>
+            </a>
+
+            <nav class="nav-actions">
+                <button
+                    class="icon-button"
+                    type="button"
+                    aria-label="Settings"
+                    title="Settings"
+                >
+                    ⚙
+                </button>
+            </nav>
+
+        </header>
+
+
+        <!-- Main -->
+        <main class="scanner-page">
+
+            <section class="intro">
+
+                <span class="eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    Add to your library
+                </span>
+
+                <h1>Scan a book</h1>
+
+                <p>
+                    Point your camera at the ISBN barcode
+                    and let Paperbloom find the book for you.
+                </p>
+
+            </section>
+
+
+            <!-- Scanner card -->
+            <section class="scanner-card">
+
+                <div class="scanner-header">
+
+                    <div>
+                        <span class="scanner-label">
+                            Book scanner
+                        </span>
+
+                        <span
+                            id="scannerStatus"
+                            class="scanner-status"
+                        >
+                            Camera ready
+                        </span>
+                    </div>
+
+                    <div class="status-indicator">
+                        <span class="status-dot"></span>
+                    </div>
+
+                </div>
+
+
+                <!-- Camera -->
+                <div class="camera-container">
+
+                    <video
+                        id="cameraPreview"
+                        class="camera-preview"
+                        autoplay
+                        muted
+                        playsinline
+                    ></video>
+
+                    <div
+                        id="cameraPlaceholder"
+                        class="camera-placeholder"
+                    >
+                        <div class="placeholder-icon">
+                            ✦
+                        </div>
+
+                        <strong>Ready when you are</strong>
+
+                        <span>
+                            Your camera preview will appear here
+                        </span>
+                    </div>
+
+
+                    <!-- Dark overlay -->
+                    <div class="camera-overlay"></div>
+
+
+                    <!-- ISBN scanning frame -->
+                    <div
+                        id="isbnFrame"
+                        class="scan-frame"
+                    >
+
+                        <div class="corner top-left"></div>
+                        <div class="corner top-right"></div>
+                        <div class="corner bottom-left"></div>
+                        <div class="corner bottom-right"></div>
+
+                        <div class="scan-line"></div>
+
+                        <div class="frame-label">
+                            <span>ISBN</span>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Cover scanning state -->
+                    <div
+                        id="coverFrame"
+                        class="cover-frame hidden"
+                    >
+                        <div class="cover-frame-inner">
+                            <span>Position the book cover here</span>
+                        </div>
+                    </div>
+
+
+                    <div class="camera-hint">
+                        <span class="hint-icon">⌁</span>
+                        Keep the barcode inside the frame
+                    </div>
+
+                </div>
+
+
+                <!-- Controls -->
+                <div class="scanner-controls">
+
+                    <button
+                        id="scanButton"
+                        class="primary-button"
+                        type="button"
+                    >
+                        <span class="button-icon">⌁</span>
+                        <span>Scan ISBN</span>
+                    </button>
+
+                    <button
+                        id="coverButton"
+                        class="secondary-button"
+                        type="button"
+                    >
+                        <span class="button-icon">▧</span>
+                        <span>Scan the book cover</span>
+                    </button>
+
+                </div>
+
+
+                <!-- Camera error -->
+                <div
+                    id="cameraError"
+                    class="camera-error hidden"
+                >
+                    <span class="error-icon">!</span>
+
+                    <div>
+                        <strong>Camera access unavailable</strong>
+                        <p>
+                            Please allow camera access in your browser
+                            and try again.
+                        </p>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- Small helper -->
+            <p class="privacy-note">
+                <span>✦</span>
+                Your camera is used only while scanning.
+            </p>
+
+        </main>
+
+
+        <footer class="footer">
+            <span>paperbloom</span>
+            <span class="footer-flower">✿</span>
+            <span>build your little library</span>
+        </footer>
+
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="js/scanner.js"></script>
+
+</body>
+</html>
