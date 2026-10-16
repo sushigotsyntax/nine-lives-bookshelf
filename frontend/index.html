@@ -1,318 +1,179 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#171827" />
+  <meta name="description" content="Paperbloom — your little home for books." />
 
-    <title>Paperbloom — Find a book</title>
+  <title>Paperbloom — My Little Library</title>
 
-    <meta name="theme-color" content="#fbf7f2">
-    <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" href="icons/paperbloom.svg" type="image/svg+xml">
-
-    <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap"
-    >
-
-    <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/style.css" />
 </head>
 
 <body>
+  <div class="app-shell">
 
-<div class="page-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" aria-label="Paperbloom home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M24 34V20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M24 29C14 29 10 23 12 16C20 16 25 20 24 29Z"
+              fill="#A8D7C8"/>
+            <path d="M24 26C34 26 39 20 36 13C28 14 23 18 24 26Z"
+              fill="#A8D7C8"/>
+            <path d="M24 20C18 17 17 11 22 6C28 10 29 15 24 20Z"
+              fill="#F0C9E1"/>
+            <path d="M24 20C19 14 22 8 27 7C32 13 29 18 24 20Z"
+              fill="#C5BDF6"/>
+            <path d="M13 35H35L32 42H16L13 35Z"
+              fill="#C5BDF6"/>
+            <path d="M24 35V42" stroke="#171827" stroke-width="1.5"/>
+          </svg>
+        </span>
 
-    <div class="background-decoration decoration-one">✦</div>
-    <div class="background-decoration decoration-two">✦</div>
-    <div class="background-decoration decoration-three">✧</div>
+        <span class="brand-copy">
+          <span class="brand-name">paperbloom</span>
+          <span class="brand-tagline">a little home for books</span>
+        </span>
+      </a>
 
-    <header class="navbar">
-        <a href="#" class="brand" aria-label="Paperbloom home">
-            <span class="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 512 512" focusable="false">
-                    <circle cx="104" cy="118" r="58" fill="#d8ecfb" opacity=".9"/>
-                    <path d="M156 235v-94l66 47c22-12 46-12 68 0l66-47v94c17 23 26 51 26 81 0 77-57 128-126 128s-126-51-126-128c0-30 9-58 26-81Z" fill="#cbbaf2"/>
-                    <path d="M156 141l66 47M356 141l-66 47" fill="none" stroke="#8d79c7" stroke-width="13" stroke-linejoin="round"/>
-                    <ellipse cx="212" cy="284" rx="13" ry="17" fill="#51436f"/>
-                    <ellipse cx="300" cy="284" rx="13" ry="17" fill="#51436f"/>
-                    <path d="M249 307h14l-7 7Z" fill="#ef9fc8"/>
-                    <path d="M256 315v10m0 0c-10 12-21 6-25 0m25 0c10 12 21 6 25 0" fill="none" stroke="#51436f" stroke-width="7" stroke-linecap="round"/>
-                    <path d="M152 333c35-20 70-17 104 9 34-26 69-29 104-9v96c-35-20-70-17-104 9-34-26-69-29-104-9v-96Z" fill="#8eb8eb"/>
-                    <path d="M256 342v96" stroke="#fdf8ff" stroke-width="10" stroke-linecap="round"/>
-                    <circle cx="171" cy="318" r="10" fill="#f4b6d2" opacity=".8"/>
-                    <circle cx="341" cy="318" r="10" fill="#f4b6d2" opacity=".8"/>
-                </svg>
-            </span>
-            <span class="brand-name">paperbloom</span>
+      <p class="nav-label">YOUR SPACE</p>
+
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#dashboard" data-page="dashboard">
+          <span class="nav-icon" aria-hidden="true">⌂</span>
+          <span>Home</span>
         </a>
 
-        <button
-            class="icon-button"
-            type="button"
-            aria-label="Settings"
-            title="Settings"
-        >
-            ⚙
-        </button>
-    </header>
+        <a class="nav-link" href="#search" data-page="search">
+          <span class="nav-icon" aria-hidden="true">⌕</span>
+          <span>Find a book</span>
+        </a>
 
-    <main class="scanner-page">
+        <a class="nav-link" href="#library" data-page="library">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span>My library</span>
+        </a>
 
-        <section class="intro">
-            <span class="eyebrow">
-                <span class="eyebrow-dot"></span>
-                Add to your library
-            </span>
+        <a class="nav-link" href="#profile" data-page="profile">
+          <span class="nav-icon" aria-hidden="true">♡</span>
+          <span>My space</span>
+        </a>
+      </nav>
 
-            <h1>Find a book by its cover</h1>
+      <div class="sidebar-note">
+        <span class="note-flower" aria-hidden="true">✿</span>
+        <p>Every book has a place here.</p>
+        <span class="note-cat" aria-hidden="true"> /ᐠ｡ꞈ｡ᐟ\ </span>
+      </div>
 
-            <p>
-                Take a photo or upload an image and let Paperbloom
-                find the book for you.
+      <div class="sidebar-footer">
+        made with love & a little magic
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">YOUR PERSONAL BOOK NOOK</p>
+          <p class="topbar-title">A quiet corner of your own.</p>
+        </div>
+
+        <a class="topbar-action" href="#search" aria-label="Find a book">
+          <span aria-hidden="true">＋</span>
+          <span class="action-label">Add a book</span>
+        </a>
+      </header>
+
+      <section class="page-content" id="page-content">
+        <section class="welcome-card">
+          <div class="welcome-copy">
+            <p class="eyebrow">WELCOME TO PAPERBLOOM</p>
+            <h1>Your next favourite<br />is waiting <span>♡</span></h1>
+            <p class="welcome-description">
+              Keep track of the books you own, discover new covers,
+              and make your little library feel like home.
             </p>
+            <a class="primary-button" href="#search">Find a book <span>→</span></a>
+          </div>
+
+          <div class="welcome-art" aria-hidden="true">
+            <img
+                src="./assets/paperbloom-kitty.png"
+                alt="A cute cat illustration" class="welcome-illustration"/>
+          </div>
         </section>
 
-        <section class="scanner-layout">
+        <section class="stats-grid" aria-label="Library summary">
+          <article class="stat-card">
+            <span class="stat-icon">▤</span>
+            <div>
+              <p class="stat-label">Books collected</p>
+              <p class="stat-value" id="total-books">—</p>
+            </div>
+          </article>
 
-            <!-- Scanner -->
-            <section class="scanner-card">
-
-                <div class="scanner-header">
-                    <div class="scanner-heading">
-                        <div class="scanner-title-row">
-                            <span class="scanner-icon">▢</span>
-                            <div>
-                                <h2>Book cover scanner</h2>
-                                <p>Capture or upload a clear image of the front cover</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <span id="scannerStatus" class="ready-badge">
-                        <span class="ready-dot"></span>
-                        Ready
-                    </span>
-                </div>
-
-                <div class="camera-container" id="cameraContainer">
-
-                    <video
-                        id="cameraPreview"
-                        class="camera-preview"
-                        autoplay
-                        muted
-                        playsinline
-                    ></video>
-
-                    <div id="cameraPlaceholder" class="camera-placeholder">
-                        <div class="placeholder-icon">✦</div>
-                        <strong>Ready when you are</strong>
-                        <span>Your camera preview will appear here</span>
-                    </div>
-
-                    <div class="camera-overlay"></div>
-
-                    <div id="coverFrame" class="cover-frame">
-                        <div class="cover-frame-inner"></div>
-                    </div>
-
-                    <div class="camera-hint">
-                        <span>✦</span>
-                        Position the full book cover inside the frame
-                    </div>
-
-                </div>
-
-                <div class="scanner-controls">
-
-                    <button
-                        id="captureButton"
-                        class="primary-button"
-                        type="button"
-                    >
-                        <span class="button-icon">▣</span>
-                        <span>Capture from camera</span>
-                    </button>
-
-                    <button
-                        id="uploadButton"
-                        class="secondary-button"
-                        type="button"
-                    >
-                        <span class="button-icon">↑</span>
-                        <span>Upload image</span>
-                    </button>
-
-                    <input
-                        id="imageInput"
-                        type="file"
-                        accept="image/*"
-                        hidden
-                    >
-
-                    <button
-                        id="retakeButton"
-                        class="secondary-button hidden"
-                        type="button"
-                        title="Reset scanner"
-                    >
-                        Reset
-                    </button>
-
-                </div>
-
-                <form id="manualSearchForm" class="manual-search-form">
-                    <label>Book title<input id="manualTitle" name="title" type="text" placeholder="Book title" required></label>
-                    <label>Author <span>(optional)</span><input id="manualAuthor" name="author" type="text" placeholder="Author (optional)"></label>
-                    <button class="primary-button" type="submit">Find book</button>
-                </form>
-
-                <div class="tips-card">
-                    <div class="tips-icon">♧</div>
-
-                    <div>
-                        <strong>Tips for best results</strong>
-
-                        <div class="tips-list">
-                            <span>• Good lighting</span>
-                            <span>• Include the full cover</span>
-                            <span>• Avoid glare and blur</span>
-                        </div>
-                    </div>
-                </div>
-
-                <p class="privacy-note">
-                    <span>♧</span>
-                    We only use the image to find your book details.
-                </p>
-
-                <div
-                    id="cameraError"
-                    class="camera-error hidden"
-                    role="alert"
-                >
-                    <span class="error-icon">!</span>
-                    <div id="cameraErrorText"></div>
-                </div>
-
-            </section>
-
-
-            <!-- Result -->
-            <section class="result-card" aria-live="polite">
-
-                <div class="result-header">
-                    <div>
-                        <span class="result-icon">✦</span>
-
-                        <div>
-                            <h2 id="resultHeading">Book found!</h2>
-                            <p id="resultSubheading">
-                                Looks like we found your book.
-                            </p>
-                        </div>
-                    </div>
-
-                    <button
-                        id="favoriteButton"
-                        class="favorite-button"
-                        type="button"
-                        aria-label="Save as favorite"
-                        title="Save as favorite"
-                    >
-                        ♡
-                    </button>
-                </div>
-
-                <div id="resultEmpty" class="result-empty">
-                    <div class="empty-icon">▣</div>
-                    <strong>No book yet</strong>
-                    <p>
-                        Capture or upload a picture of the book cover
-                        to see the details here.
-                    </p>
-                </div>
-
-                <div id="resultContent" class="result-content hidden">
-
-                    <div class="book-summary">
-
-                        <div class="book-cover-wrap">
-                            <img
-                                id="resultCover"
-                                class="result-cover"
-                                src=""
-                                alt="Book cover"
-                            >
-                        </div>
-
-                        <div class="book-info">
-                            <h3 id="resultTitle">Book title</h3>
-                            <p id="resultAuthor">by Author</p>
-
-                            <div class="book-pills">
-                                <span id="resultYear">—</span>
-                                <span id="resultType">Book</span>
-                                <span id="resultPages">—</span>
-                            </div>
-
-                            <p id="resultDescription" class="book-description">
-                            We found a likely match from your search.
-                            </p>
-                        </div>
-
-                    </div>
-
-                    <div class="result-actions">
-                        <button
-                            id="editResultButton"
-                            class="secondary-button"
-                            type="button"
-                        >
-                            <span>✎</span>
-                            Edit details
-                        </button>
-
-                        <button
-                            id="addBookButton"
-                            class="primary-button"
-                            type="button"
-                        >
-                            <span>▥</span>
-                            Add to my library
-                        </button>
-                    </div>
-
-                </div>
-
-                <div id="resultLoading" class="result-loading hidden">
-                    <div class="loading-sparkle">✦</div>
-                    <strong id="loadingTitle">Reading your cover...</strong>
-                    <p id="loadingText">
-                        This can take a few seconds on a laptop camera.
-                    </p>
-                </div>
-
-            </section>
-
+          <article class="stat-card">
+            <span class="stat-icon flower-icon">✿</span>
+            <div>
+              <p class="stat-label">Little library</p>
+              <p class="stat-value">Growing slowly</p>
+            </div>
+          </article>
         </section>
 
-        <p class="help-note">
-            <span>?</span>
-            Having trouble? Try uploading a clearer photo.
-        </p>
+        <section class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR COLLECTION</p>
+            <h2>Recently added</h2>
+          </div>
+          <a class="text-link" href="#library">View library →</a>
+        </section>
 
+        <div class="book-grid" id="recent-books">
+          <div class="empty-state">
+            <span class="empty-flower">✿</span>
+            <h3>Your shelves are waiting</h3>
+            <p>Add your first book and watch your little library bloom.</p>
+            <a class="text-link" href="#search">Find your first book →</a>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>paperbloom ♡</span>
+          <span>one book at a time</span>
+        </footer>
+      </section>
     </main>
 
-    <footer class="footer">
-        <span>paperbloom</span>
-        <span class="footer-flower">✿</span>
-        <span>build your little library</span>
-    </footer>
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <a class="mobile-nav-link active" href="#dashboard" data-page="dashboard">
+        <span aria-hidden="true">⌂</span>
+        <small>Home</small>
+      </a>
+      <a class="mobile-nav-link" href="#search" data-page="search">
+        <span aria-hidden="true">⌕</span>
+        <small>Find</small>
+      </a>
+      <a class="mobile-nav-link" href="#library" data-page="library">
+        <span aria-hidden="true">▤</span>
+        <small>Library</small>
+      </a>
+      <a class="mobile-nav-link" href="#profile" data-page="profile">
+        <span aria-hidden="true">♡</span>
+        <small>My space</small>
+      </a>
+    </nav>
+  </div>
 
-</div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-<script type="module" src="js/scanner.js"></script>
-
+  <script src="./js/api.js"></script>
+  <script src="./js/library.js"></script>
+  <script src="./js/search.js"></script>
+  <script src="./js/app.js"></script>
 </body>
 </html>
