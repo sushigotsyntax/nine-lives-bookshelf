@@ -36,6 +36,12 @@ app.mount(
     name="js",
 )
 
+app.mount(
+    "/assets",
+    StaticFiles(directory=FRONTEND_DIR / "assets"),
+    name="assets",
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -136,6 +142,16 @@ def remove_book(
 
     return None
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
 def serve_frontend():
     return FileResponse(FRONTEND_DIR / "index.html")
+
+
+@app.get("/{page_name}.html", include_in_schema=False)
+def serve_frontend_page(page_name: str):
+    allowed_pages = {"search", "library", "profile"}
+
+    if page_name not in allowed_pages:
+        raise HTTPException(status_code=404, detail="Page not found")
+
+    return FileResponse(FRONTEND_DIR / f"{page_name}.html")
