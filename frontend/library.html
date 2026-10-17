@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171727">
+  <title>My Library — Paperbloom</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+  <a class="brand" href="./index.html" aria-label="Paperbloom home">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="M24 34V20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M24 29C14 29 10 23 12 16C20 16 25 20 24 29Z" fill="#A8D7C8"/>
+        <path d="M24 26C34 26 39 20 36 13C28 14 23 18 24 26Z" fill="#A8D7C8"/>
+        <path d="M24 20C18 17 17 11 22 6C28 10 29 15 24 20Z" fill="#F0C9E1"/>
+        <path d="M24 20C19 14 22 8 27 7C32 13 29 18 24 20Z" fill="#C5BDF6"/>
+        <path d="M13 35H35L32 42H16L13 35Z" fill="#C5BDF6"/>
+        <path d="M24 35V42" stroke="#171827" stroke-width="1.5"/>
+      </svg>
+    </span>
+
+    <span class="brand-copy">
+      <span class="brand-name">paperbloom</span>
+      <span class="brand-tagline">a little home for books</span>
+    </span>
+  </a>
+
+  <p class="nav-label">YOUR SPACE</p>
+
+  <nav class="side-nav" aria-label="Main navigation">
+    <a class="nav-link" href="./index.html">
+      <span class="nav-icon" aria-hidden="true">⌂</span>
+      <span>Home</span>
+    </a>
+
+    <a class="nav-link" href="./search.html">
+      <span class="nav-icon" aria-hidden="true">⌕</span>
+      <span>Find a book</span>
+    </a>
+
+    <a class="nav-link active" href="./library.html" aria-current="page">
+      <span class="nav-icon" aria-hidden="true">▤</span>
+      <span>My library</span>
+    </a>
+
+    <a class="nav-link" href="./profile.html">
+      <span class="nav-icon" aria-hidden="true">♡</span>
+      <span>My space</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-note">
+    <span class="note-flower" aria-hidden="true">✿</span>
+    <p>Every book has a place here.</p>
+    <span class="note-cat" aria-hidden="true"> /ᐠ｡ꞈ｡ᐟ\ </span>
+  </div>
+
+  <div class="sidebar-footer">
+    made with love &amp; a little magic
+  </div>
+</aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">YOUR PERSONAL BOOK NOOK</p>
+          <h3>A quiet corner of your own.</h3>
+        </div>
+
+        <a href="./search.html" class="primary-button">
+          + Find books
+        </a>
+      </header>
+
+      <section class="page-content">
+        <p class="eyebrow">YOUR LITTLE COLLECTION</p>
+        <h1>My library ♡</h1>
+        <p>All the books you've gathered, in one cozy place.</p>
+
+        <div class="library-summary">
+          <span>Books on your shelf</span>
+          <strong id="library-count">0</strong>
+        </div>
+
+        <div id="library-books" class="library-grid">
+          <div class="empty-state">
+            <p>Opening your bookshelf… ✿</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+  <!-- Paperbloom delete confirmation modal -->
+<div class="delete-modal" id="delete-modal" hidden>
+  <div class="delete-modal-backdrop"></div>
+
+  <div
+    class="delete-modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delete-modal-title"
+  >
+    <div class="delete-modal-flower">✿</div>
+
+    <h2 id="delete-modal-title">A little shelf change?</h2>
+    <p>Are you sure you want to remove this book from your library?</p>
+    <p class="delete-modal-note">You can always add it back later ♡</p>
+
+    <div class="delete-modal-actions">
+      <button type="button" id="cancel-delete">Keep book</button>
+      <button type="button" id="confirm-delete">Remove book</button>
+    </div>
+  </div>
+</div>
+
+  <script src="./js/api.js"></script>
+  <script src="./js/library.js"></script>
+</body>
+</html>

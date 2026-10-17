@@ -2,6 +2,7 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 from fastapi import HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from backend.models import Book
 from backend.schemas import AddBookRequest
@@ -15,6 +16,16 @@ app = FastAPI(
     version="0.1.0",
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/api/health")
 def health_check():
@@ -86,3 +97,21 @@ def add_book(
         .options(joinedload(LibraryEntry.book))
         .where(LibraryEntry.id == entry.id)
     )
+
+@app.delete("/api/library/{entry_id}", status_code=204)
+def remove_book(
+    entry_id: int,
+    db: Session = Depends(get_db),
+):
+    entry = db.get(LibraryEntry, entry_id)
+
+    if entry is None:
+        raise HTTPException(
+            status_code=404,
+            detail="This book is not in your library.",
+        )
+
+    db.delete(entry)
+    db.commit()
+
+    return None
