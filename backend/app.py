@@ -1,3 +1,7 @@
+import os
+from pathlib import Path
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi import Depends, FastAPI
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
@@ -10,10 +14,26 @@ from backend.database import get_db
 from backend.models import LibraryEntry
 from backend.schemas import LibraryEntryResponse
 
+
 app = FastAPI(
     title="Paperbloom API",
     description="Your personal physical book library.",
     version="0.1.0",
+)
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_DIR = BASE_DIR / "frontend"
+
+app.mount(
+    "/css",
+    StaticFiles(directory=FRONTEND_DIR / "css"),
+    name="css",
+)
+
+app.mount(
+    "/js",
+    StaticFiles(directory=FRONTEND_DIR / "js"),
+    name="js",
 )
 
 app.add_middleware(
@@ -115,3 +135,7 @@ def remove_book(
     db.commit()
 
     return None
+
+@app.get("/")
+def serve_frontend():
+    return FileResponse(FRONTEND_DIR / "index.html")
