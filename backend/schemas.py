@@ -30,3 +30,20 @@ class AddBookRequest(BaseModel):
     author: str | None = None
     cover_url: str | None = None
     publisher: str | None = None
+
+
+class UserProfileUpdate(BaseModel):
+    display_name: str
+    bio: str | None = None
+    reading_quote: str | None = None
+
+
+class UserProfileResponse(BaseModel):
+    id: int
+    display_name: str
+    bio: str | None = None
+    reading_quote: str | None = None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)

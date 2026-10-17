@@ -10,9 +10,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from backend.models import Book
 from backend.schemas import AddBookRequest
-from backend.database import get_db
+from backend.database import Base, engine, get_db
 from backend.models import LibraryEntry
 from backend.schemas import LibraryEntryResponse
+from backend.models import UserProfile
+from backend.schemas import UserProfileUpdate, UserProfileResponse
+
+
+Base.metadata.create_all(bind=engine)
 
 
 app = FastAPI(
@@ -142,8 +147,69 @@ def remove_book(
 
     return None
 
+@app.get(
+    "/api/profile",
+    response_model=UserProfileResponse,
+)
+def get_profile(db: Session = Depends(get_db)):
+    profile = db.scalar(
+        select(UserProfile).order_by(UserProfile.id).limit(1)
+    )
+
+    if profile is None:
+        profile = UserProfile(
+            display_name="Your reading nook",
+            bio="A little space for the books you love and the stories you have yet to discover.",
+            reading_quote="Just one more chapter.",
+        )
+        db.add(profile)
+        db.commit()
+        db.refresh(profile)
+
+    return profile
+
+
+@app.put(
+    "/api/profile",
+    response_model=UserProfileResponse,
+)
+def update_profile(
+    request: UserProfileUpdate,
+    db: Session = Depends(get_db),
+):
+    if not request.display_name.strip():
+        raise HTTPException(
+            status_code=422,
+            detail="Display name cannot be empty.",
+        )
+
+    profile = db.scalar(
+        select(UserProfile).order_by(UserProfile.id).limit(1)
+    )
+
+    if profile is None:
+        profile = UserProfile()
+        db.add(profile)
+
+    profile.display_name = request.display_name.strip()
+    profile.bio = request.bio.strip() if request.bio else None
+    profile.reading_quote = (
+        request.reading_quote.strip()
+        if request.reading_quote
+        else None
+    )
+
+    db.commit()
+    db.refresh(profile)
+
+    return profile
+
 @app.get("/", include_in_schema=False)
 def serve_frontend():
+    return FileResponse(FRONTEND_DIR / "index.html")
+
+@app.get("/index.html", include_in_schema=False)
+def index_page():
     return FileResponse(FRONTEND_DIR / "index.html")
 
 

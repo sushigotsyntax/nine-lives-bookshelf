@@ -46,3 +46,30 @@ class LibraryEntry(Base):
     )
 
     book: Mapped["Book"] = relationship(back_populates="library_entry")
+
+class UserProfile(Base):
+    __tablename__ = "user_profiles"
+
+    id: Mapped[int] = mapped_column(
+        BigInteger, primary_key=True
+    )
+    display_name: Mapped[str] = mapped_column(
+        String(80), nullable=False, default="Your reading nook"
+    )
+    bio: Mapped[str | None] = mapped_column(
+        String(500), nullable=True
+    )
+    reading_quote: Mapped[str | None] = mapped_column(
+        String(200), nullable=True
+    )
+    created_at: Mapped[object] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.current_timestamp(),
+        nullable=False,
+    )
+    updated_at: Mapped[object] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.current_timestamp(),
+        onupdate=func.current_timestamp(),
+        nullable=False,
+    )

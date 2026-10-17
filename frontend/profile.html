@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#171827" />
+  <meta name="description" content="Your personal reading space in Paperbloom." />
+  <title>Paperbloom — My Space</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    .profile-hero {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 22px;
+      padding: 28px;
+      background: linear-gradient(125deg, rgba(197,189,246,.13), rgba(240,201,225,.08));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+    }
+    .profile-avatar {
+      display: grid;
+      width: 88px;
+      height: 88px;
+      place-items: center;
+      color: var(--pink);
+      background: rgba(240,201,225,.10);
+      border: 1px solid rgba(240,201,225,.25);
+      border-radius: 50%;
+      font-size: 40px;
+    }
+    .profile-hero h1 {
+      margin: 6px 0;
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(27px, 4vw, 38px);
+    }
+    .profile-bio, .profile-quote, .profile-note {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .profile-quote {
+      margin: 18px 0 0;
+      padding-left: 14px;
+      border-left: 2px solid var(--pink);
+      font-style: italic;
+    }
+    .profile-edit {
+      align-self: start;
+      padding: 10px 15px;
+      color: var(--text);
+      background: var(--surface-raised);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .profile-edit:hover { border-color: var(--lavender); }
+    .profile-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .profile-panel {
+      min-width: 0;
+      padding: 22px;
+      background: rgba(32,34,55,.82);
+      border: 1px solid var(--border);
+      border-radius: 19px;
+    }
+    .profile-panel h2 {
+      margin: 0 0 7px;
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 23px;
+    }
+    .profile-panel .panel-caption {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .profile-panels {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .profile-placeholder {
+      display: grid;
+      min-height: 130px;
+      padding: 18px;
+      place-content: center;
+      text-align: center;
+      background: rgba(197,189,246,.035);
+      border: 1px dashed rgba(197,189,246,.22);
+      border-radius: 15px;
+    }
+    .profile-placeholder span { color: var(--pink); font-size: 25px; }
+    .profile-placeholder p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .profile-form {
+      display: grid;
+      gap: 15px;
+      margin-top: 18px;
+    }
+    .profile-form label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .profile-form input, .profile-form textarea {
+      width: 100%;
+      padding: 12px 13px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      font: inherit;
+    }
+    .profile-form textarea { min-height: 90px; resize: vertical; }
+    .profile-form input:focus, .profile-form textarea:focus {
+      outline: 1px solid var(--lavender);
+    }
+    .profile-form button {
+      justify-self: start;
+      padding: 11px 17px;
+      color: #171827;
+      background: var(--lavender);
+      border: 0;
+      border-radius: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .profile-form[hidden] { display: none; }
+    @media (max-width: 900px) {
+      .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .profile-hero { grid-template-columns: auto 1fr; gap: 14px; padding: 20px; }
+      .profile-avatar { width: 64px; height: 64px; font-size: 30px; }
+      .profile-edit { grid-column: 1 / -1; justify-self: start; }
+      .profile-panels { grid-template-columns: 1fr; }
+      .profile-panel { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="./index.html" aria-label="Paperbloom home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M24 34V20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M24 29C14 29 10 23 12 16C20 16 25 20 24 29Z" fill="#A8D7C8"/>
+            <path d="M24 26C34 26 39 20 36 13C28 14 23 18 24 26Z" fill="#A8D7C8"/>
+            <path d="M24 20C18 17 17 11 22 6C28 10 29 15 24 20Z" fill="#F0C9E1"/>
+            <path d="M24 20C19 14 22 8 27 7C32 13 29 18 24 20Z" fill="#C5BDF6"/>
+            <path d="M13 35H35L32 42H16L13 35Z" fill="#C5BDF6"/>
+            <path d="M24 35V42" stroke="#171827" stroke-width="1.5"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">paperbloom</span>
+          <span class="brand-tagline">a little home for books</span>
+        </span>
+      </a>
+
+      <p class="nav-label">YOUR SPACE</p>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link" href="./index.html"><span class="nav-icon">⌂</span><span>Home</span></a>
+        <a class="nav-link" href="./search.html"><span class="nav-icon">⌕</span><span>Find a book</span></a>
+        <a class="nav-link" href="./library.html"><span class="nav-icon">▤</span><span>My library</span></a>
+        <a class="nav-link active" href="./profile.html" aria-current="page"><span class="nav-icon">♡</span><span>My space</span></a>
+      </nav>
+
+      <div class="sidebar-note">
+        <span class="note-flower" aria-hidden="true">✿</span>
+        <p>Every book has a place here.</p>
+        <span class="note-cat" aria-hidden="true"> /ᐠ｡ꞈ｡ᐟ\ </span>
+      </div>
+      <div class="sidebar-footer">made with love &amp; a little magic</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">YOUR LITTLE CORNER</p>
+          <p class="topbar-title">A space that's all yours.</p>
+        </div>
+        <a class="topbar-action" href="./search.html">
+          <span aria-hidden="true">＋</span><span class="action-label">Find a book</span>
+        </a>
+      </header>
+
+      <section class="page-content">
+        <section class="profile-hero">
+          <div class="profile-avatar" aria-hidden="true">♡</div>
+          <div>
+            <p class="eyebrow">WELCOME TO YOUR NOOK</p>
+            <h1 id="profile-name">Your reading nook</h1>
+            <p class="profile-bio" id="profile-bio">A little space for the books you love and the stories you have yet to discover.</p>
+            <blockquote class="profile-quote" id="profile-quote">“Just one more chapter.”</blockquote>
+          </div>
+          <button class="profile-edit" id="edit-profile-button" type="button">Edit profile ✎</button>
+        </section>
+
+        <section class="stats-grid profile-stats" aria-label="Reading statistics">
+          <article class="stat-card">
+            <span class="stat-icon">▤</span>
+            <div><p class="stat-label">Books collected</p><p class="stat-value" id="stat-collected">—</p></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon flower-icon">♡</span>
+            <div><p class="stat-label">Favourites</p><p class="stat-value" id="stat-favourites">—</p></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon">☾</span>
+            <div><p class="stat-label">Currently reading</p><p class="stat-value" id="stat-reading">—</p></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon flower-icon">✿</span>
+            <div><p class="stat-label">Wishlist</p><p class="stat-value" id="stat-wishlist">—</p></div>
+          </article>
+        </section>
+
+        <section class="profile-panels">
+          <article class="profile-panel">
+            <h2>Favourite books ♡</h2>
+            <p class="panel-caption">The stories that stay with you.</p>
+            <div class="profile-placeholder">
+              <span>✿</span>
+              <p>Your favourite books will bloom here.<br />We’ll connect this to your library soon.</p>
+            </div>
+          </article>
+          <article class="profile-panel">
+            <h2>Currently reading ☾</h2>
+            <p class="panel-caption">The story beside your pillow right now.</p>
+            <div class="profile-placeholder">
+              <span>☾</span>
+              <p>Your current reads will live here.<br />One chapter at a time.</p>
+            </div>
+          </article>
+          <article class="profile-panel">
+            <h2>Wishlist ✧</h2>
+            <p class="panel-caption">Books waiting for their turn on your shelf.</p>
+            <div class="profile-placeholder">
+              <span>♡</span>
+              <p>Your future reads will gather here.<br />A little list of possibilities.</p>
+            </div>
+          </article>
+          <article class="profile-panel">
+            <h2>A note to yourself ✿</h2>
+            <p class="panel-caption">Make this little corner feel like you.</p>
+            <p class="profile-note">Your profile details will be editable here and saved to your Paperbloom database in the next step.</p>
+            <form class="profile-form" id="profile-form" hidden>
+              <label>
+                Display name
+                <input id="edit-name" name="display_name" maxlength="80" placeholder="What should we call you?" />
+              </label>
+              <label>
+                A little about you
+                <textarea id="edit-bio" name="bio" maxlength="500" placeholder="What do you love reading?"></textarea>
+              </label>
+              <label>
+                Your reading quote
+                <input id="edit-quote" name="reading_quote" maxlength="200" placeholder="Just one more chapter..." />
+              </label>
+              <button type="submit">Preview changes</button>
+              <p class="profile-note" id="profile-form-message" aria-live="polite"></p>
+            </form>
+          </article>
+        </section>
+
+        <footer class="page-footer">
+          <span>paperbloom ♡</span>
+          <span>one book at a time</span>
+        </footer>
+      </section>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <a class="mobile-nav-link" href="./index.html"><span>⌂</span><small>Home</small></a>
+      <a class="mobile-nav-link" href="./search.html"><span>⌕</span><small>Find</small></a>
+      <a class="mobile-nav-link" href="./library.html"><span>▤</span><small>Library</small></a>
+      <a class="mobile-nav-link active" href="./profile.html" aria-current="page"><span>♡</span><small>My space</small></a>
+    </nav>
+  </div>
+
+  <script>
+    const editButton = document.getElementById("edit-profile-button");
+    const profileForm = document.getElementById("profile-form");
+    const profileName = document.getElementById("profile-name");
+    const profileBio = document.getElementById("profile-bio");
+    const profileQuote = document.getElementById("profile-quote");
+
+    editButton.addEventListener("click", () => {
+      const opening = profileForm.hidden;
+      profileForm.hidden = !opening;
+      editButton.textContent = opening ? "Close editor ×" : "Edit profile ✎";
+
+      if (opening) {
+        document.getElementById("edit-name").value =
+          profileName.textContent === "Your reading nook" ? "" : profileName.textContent;
+        document.getElementById("edit-bio").value = profileBio.textContent;
+        document.getElementById("edit-quote").value =
+          profileQuote.textContent.replace(/^“|”$/g, "");
+      }
+    });
+
+    profileForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = document.getElementById("edit-name").value.trim();
+      const bio = document.getElementById("edit-bio").value.trim();
+      const quote = document.getElementById("edit-quote").value.trim();
+
+      profileName.textContent = name || "Your reading nook";
+      profileBio.textContent = bio || "A little space for the books you love and the stories you have yet to discover.";
+      profileQuote.textContent = quote ? `“${quote}”` : "“Just one more chapter.”";
+      document.getElementById("profile-form-message").textContent =
+        "Preview updated! Saving your profile permanently is our next step.";
+    });
+  </script>
+</body>
+</html>
