@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#FFF8EC" />
+  <meta name="description" content="Log in to your Nine Lives Bookshelf bookshelf." />
+  <title>Reset password — Nine Lives Bookshelf</title>
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@500;600&family=Newsreader:ital,opsz@1,6..72&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-card">
+      <img class="auth-logo" src="./assets/logo.png" alt="Nine Lives Bookshelf logo" />
+      <h1>New password 🐾</h1>
+      <p class="auth-subtitle">Choose a new password for your bookshelf.</p>
+
+      <form id="reset-form" class="auth-form">
+        <label>
+          New password
+          <input id="reset-password" type="password" required minlength="8"
+                 autocomplete="new-password" placeholder="At least 8 characters" />
+        </label>
+        <p id="reset-message" class="auth-message" aria-live="polite"></p>
+        <button class="primary-button auth-submit" type="submit" id="reset-submit">
+          Set new password →
+        </button>
+      </form>
+      <div class="auth-pixel-row" aria-hidden="true"><img class="pixel-icon pixel-bob" src="./assets/pixel/pixel-lily.png" alt="" /><img class="pixel-icon-sm" src="./assets/pixel/pixel-book.png" alt="" /><img class="pixel-icon-sm" src="./assets/pixel/pixel-heart.png" alt="" /><img class="pixel-icon-sm" src="./assets/pixel/pixel-paw.png" alt="" /></div>
+
+      <p class="auth-switch">
+        <a class="auth-switch-button" href="./login.html">Back to log in</a>
+      </p>
+    </section>
+  </main>
+
+  <script src="./js/api.js"></script>
+  <script src="./js/auth.js"></script>
+</body>
+</html>

@@ -109,3 +109,107 @@ def get_current_user(
                 if user is not None:
                     return user
     raise HTTPException(status_code=401, detail="Please log in.")
+
+
+# --- Password reset -------------------------------------------------------
+# Tokens follow the session pattern: random value emailed to the user,
+# only its SHA-256 hash stored, single use, one-hour expiry.
+
+RESET_TOKEN_HOURS = 1
+
+
+def create_reset_token(db: Session, user: User) -> str:
+    from backend.models import PasswordResetToken
+
+    token = secrets.token_urlsafe(32)
+    db.add(
+        PasswordResetToken(
+            user_id=user.id,
+            token_hash=_token_hash(token),
+            expires_at=datetime.now(timezone.utc) + timedelta(hours=RESET_TOKEN_HOURS),
+        )
+    )
+    db.commit()
+    return token
+
+
+def consume_reset_token(db: Session, token: str):
+    """Return the user for a valid unused token, marking it used."""
+    from backend.models import PasswordResetToken
+
+    row = db.scalar(
+        select(PasswordResetToken).where(
+            PasswordResetToken.token_hash == _token_hash(token)
+        )
+    )
+    if row is None or row.used_at is not None:
+        return None
+    expires = row.expires_at
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=timezone.utc)
+    if expires < datetime.now(timezone.utc):
+        return None
+    row.used_at = datetime.now(timezone.utc)
+    db.commit()
+    return db.get(User, row.user_id)
+
+
+def send_reset_email(email: str, token: str) -> bool:
+    """Send the reset link via Resend when configured.
+
+    Without RESEND_API_KEY the link is logged server-side only, so local
+    development still works and production fails safe (no fake success
+    is claimed to the user either way: the endpoint always answers the
+    same, to avoid account enumeration).
+    """
+    import json
+    import logging
+    import os
+    import urllib.request
+
+    base = os.environ.get(
+        "APP_BASE_URL", "https://nine-lives-bookshelf.onrender.com"
+    ).rstrip("/")
+    link = f"{base}/reset.html?token={token}"
+    api_key = os.environ.get("RESEND_API_KEY")
+    if not api_key:
+        logging.getLogger("nine-lives-bookshelf").warning(
+            "Password reset requested but RESEND_API_KEY is not set; "
+            "reset link not emailed."
+        )
+        return False
+    payload = json.dumps(
+        {
+            "from": os.environ.get(
+                "RESET_FROM_EMAIL",
+                "Nine Lives Bookshelf <onboarding@resend.dev>",
+            ),
+            "to": [email],
+            "subject": "Reset your Nine Lives Bookshelf password 🐾",
+            "html": (
+                "<p>Someone (hopefully you) asked to reset the password "
+                "for your Nine Lives Bookshelf account.</p>"
+                f'<p><a href="{link}">Choose a new password</a> — '
+                "this link works once and expires in an hour.</p>"
+                "<p>If this wasn't you, ignore this email; your shelf "
+                "is safe and Lily is asleep on it.</p>"
+            ),
+        }
+    ).encode()
+    request = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            return response.status in (200, 201)
+    except Exception:
+        logging.getLogger("nine-lives-bookshelf").exception(
+            "Password reset email failed to send."
+        )
+        return False

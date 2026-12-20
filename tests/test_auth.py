@@ -59,3 +59,59 @@ def test_users_have_separate_libraries_and_profiles(anon_client):
 def test_login_page_is_served(anon_client):
     assert anon_client.get("/login.html").status_code == 200
     assert anon_client.get("/js/auth.js").status_code == 200
+
+
+def test_forgot_password_never_reveals_whether_account_exists(anon_client):
+    for email in ("sushi@example.com", "nobody@example.com"):
+        response = anon_client.post(
+            "/api/auth/forgot-password", json={"email": email}
+        )
+        assert response.status_code == 200
+        assert "reset link" in response.json()["detail"]
+
+
+def test_password_reset_flow(anon_client, monkeypatch):
+    import backend.app as app_module
+
+    sent = {}
+    monkeypatch.setattr(
+        app_module, "send_reset_email",
+        lambda email, token: sent.update(email=email, token=token) or True,
+    )
+    anon_client.post("/api/auth/register", json={
+        "email": "reset@example.com", "password": "old-password-1",
+        "display_name": "Reset",
+    })
+    anon_client.post("/api/auth/forgot-password",
+                     json={"email": "reset@example.com"})
+    assert sent["email"] == "reset@example.com" and sent["token"]
+
+    bad = anon_client.post("/api/auth/reset-password", json={
+        "token": "not-a-real-token", "password": "new-password-1",
+    })
+    assert bad.status_code == 400
+
+    ok = anon_client.post("/api/auth/reset-password", json={
+        "token": sent["token"], "password": "new-password-1",
+    })
+    assert ok.status_code == 200
+
+    # Token is single-use, old password dead, new password works,
+    # and the pre-reset session was signed out.
+    reuse = anon_client.post("/api/auth/reset-password", json={
+        "token": sent["token"], "password": "another-password-1",
+    })
+    assert reuse.status_code == 400
+    assert anon_client.get("/api/auth/me").status_code == 401
+    assert anon_client.post("/api/auth/login", json={
+        "email": "reset@example.com", "password": "old-password-1",
+    }).status_code == 401
+    assert anon_client.post("/api/auth/login", json={
+        "email": "reset@example.com", "password": "new-password-1",
+    }).status_code == 200
+
+
+def test_reset_page_and_forgot_link_present(client):
+    assert "auth-forgot" in client.get("/login.html").text
+    reset = client.get("/reset.html")
+    assert reset.status_code == 200 and "reset-form" in reset.text

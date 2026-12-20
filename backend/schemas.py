@@ -130,3 +130,25 @@ class UserResponse(BaseModel):
     display_name: str
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def _email_normalised(cls, value):
+        value = _blank_to_none(value)
+        return value.lower() if value else value
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    password: str
+
+    @field_validator("password")
+    @classmethod
+    def _password_long_enough(cls, value):
+        if len(value) < 8:
+            raise ValueError("Password must be at least 8 characters.")
+        return value

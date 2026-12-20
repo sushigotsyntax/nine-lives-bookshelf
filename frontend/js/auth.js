@@ -37,6 +37,31 @@
       setMode(mode === "login" ? "register" : "login")
     );
 
+    const forgotButton = document.getElementById("auth-forgot");
+    if (forgotButton) {
+      forgotButton.addEventListener("click", async () => {
+        const email = document.getElementById("auth-email").value.trim();
+        if (!email) {
+          message.textContent = "Type your email above first, then tap forgot password.";
+          document.getElementById("auth-email").focus();
+          return;
+        }
+        forgotButton.disabled = true;
+        message.textContent = "Sending a reset link…";
+        try {
+          const result = await apiRequest("/auth/forgot-password", {
+            method: "POST",
+            body: JSON.stringify({ email }),
+          });
+          message.textContent = result.detail;
+        } catch (error) {
+          message.textContent = error.message || "Could not send the reset link.";
+        } finally {
+          forgotButton.disabled = false;
+        }
+      });
+    }
+
     // Already logged in? Skip straight to the library.
     apiRequest("/auth/me")
       .then(() => {
@@ -112,4 +137,36 @@
       localStorage.removeItem("nlb-authed");
       window.location.replace("./login.html");
     });
+
+  const resetForm = document.getElementById("reset-form");
+  if (resetForm) {
+    const token = new URLSearchParams(window.location.search).get("token") || "";
+    const resetMessage = document.getElementById("reset-message");
+    const resetSubmit = document.getElementById("reset-submit");
+    if (!token) {
+      resetMessage.textContent =
+        "This link is missing its reset token. Request a new one from the login page.";
+      resetSubmit.disabled = true;
+    }
+    resetForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      resetSubmit.disabled = true;
+      resetMessage.textContent = "Updating your password…";
+      try {
+        const result = await apiRequest("/auth/reset-password", {
+          method: "POST",
+          body: JSON.stringify({
+            token,
+            password: document.getElementById("reset-password").value,
+          }),
+        });
+        resetMessage.textContent = result.detail + " Taking you to log in…";
+        localStorage.removeItem("nlb-authed");
+        setTimeout(() => window.location.replace("./login.html"), 1400);
+      } catch (error) {
+        resetMessage.textContent = error.message || "Could not reset your password.";
+        resetSubmit.disabled = false;
+      }
+    });
+  }
 })();

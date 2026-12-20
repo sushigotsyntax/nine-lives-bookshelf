@@ -6,26 +6,31 @@ from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import func, inspect, select, text, update
+from sqlalchemy import delete, func, inspect, select, text, update
 from sqlalchemy.orm import Session, joinedload
 
 from backend.auth import (
     SESSION_COOKIE,
     clear_session_cookie,
+    consume_reset_token,
+    create_reset_token,
     create_session,
     delete_session,
     get_current_user,
     hash_password,
+    send_reset_email,
     set_session_cookie,
     verify_password,
 )
 from backend.database import Base, engine, get_db
-from backend.models import Book, LibraryEntry, User, UserProfile
+from backend.models import Book, LibraryEntry, User, UserProfile, UserSession
 from backend.schemas import (
     AddBookRequest,
+    ForgotPasswordRequest,
     LibraryEntryResponse,
     LoginRequest,
     RegisterRequest,
+    ResetPasswordRequest,
     UserProfileResponse,
     UserProfileUpdate,
     UserResponse,
@@ -170,6 +175,39 @@ def logout(response: Response, db: Session = Depends(get_db),
 @app.get("/api/auth/me", response_model=UserResponse)
 def me(user: User = Depends(get_current_user)):
     return user
+
+
+_reset_requests: dict[str, list[float]] = defaultdict(list)
+
+
+@app.post("/api/auth/forgot-password")
+def forgot_password(request: ForgotPasswordRequest, req: Request,
+                    db: Session = Depends(get_db)):
+    """Always the same answer, whether or not the account exists."""
+    key = f"{request.email}:{req.client.host if req.client else ''}"
+    now = time.time()
+    _reset_requests[key] = [t for t in _reset_requests[key] if now - t < 3600]
+    if len(_reset_requests[key]) < 5:
+        _reset_requests[key].append(now)
+        user = db.scalar(select(User).where(User.email == request.email))
+        if user is not None:
+            send_reset_email(user.email, create_reset_token(db, user))
+    return {"detail": "If that email has an account, a reset link is on its way."}
+
+
+@app.post("/api/auth/reset-password")
+def reset_password(request: ResetPasswordRequest, db: Session = Depends(get_db)):
+    user = consume_reset_token(db, request.token)
+    if user is None:
+        raise HTTPException(
+            status_code=400,
+            detail="This reset link is invalid or has expired. Request a new one.",
+        )
+    user.password_hash = hash_password(request.password)
+    # A reset signs out every existing session.
+    db.execute(delete(UserSession).where(UserSession.user_id == user.id))
+    db.commit()
+    return {"detail": "Password updated. Log in with your new password."}
 
 
 @app.get(
@@ -361,7 +399,7 @@ def index_page():
 
 @app.get("/{page_name}.html", include_in_schema=False)
 def serve_frontend_page(page_name: str):
-    allowed_pages = {"search", "library", "profile", "login"}
+    allowed_pages = {"search", "library", "profile", "login", "reset"}
 
     if page_name not in allowed_pages:
         raise HTTPException(status_code=404, detail="Page not found")
