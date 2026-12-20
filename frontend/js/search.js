@@ -82,7 +82,19 @@ function getBookDetails(item) {
   };
 }
 
-function renderSearchResults(items) {
+async function getOwnedIsbns() {
+  try {
+    const entries = await getLibrary();
+    return new Set(
+      entries.map((entry) => (entry.book?.isbn || "").replace(/[^0-9Xx]/g, ""))
+        .filter(Boolean)
+    );
+  } catch {
+    return new Set(); // ownership check is a nicety, never block search
+  }
+}
+
+async function renderSearchResults(items) {
   if (!searchResults) return;
 
   if (!items.length) {
@@ -95,8 +107,11 @@ function renderSearchResults(items) {
     return;
   }
 
+  const ownedIsbns = await getOwnedIsbns();
+
   searchResults.innerHTML = items.map((item, index) => {
     const book = getBookDetails(item);
+    const owned = book.isbn && ownedIsbns.has(book.isbn.replace(/[^0-9Xx]/g, ""));
 
     return `
       <article class="book-card search-book-card">
@@ -121,8 +136,9 @@ function renderSearchResults(items) {
             class="primary-button"
             type="button"
             data-add-book="${index}"
+            ${owned ? "disabled" : ""}
           >
-            Add to my library
+            ${owned ? "Already on your shelf ♡" : "Add to my library"}
           </button>
         </div>
       </article>
@@ -162,35 +178,37 @@ function renderSearchResults(items) {
   });
 }
 
-if (searchForm && searchInput && searchResults) {
-  searchForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
+async function performSearch(query) {
+  if (!searchResults) return;
+  if (searchMessage) searchMessage.hidden = true;
 
-    const query = searchInput.value.trim();
-    if (!query) return;
+  searchResults.innerHTML = `
+    <div class="empty-state">
+      <p>Searching the shelves… ✿</p>
+    </div>
+  `;
 
-    if (searchMessage) {
-  searchMessage.hidden = true;
-}
-
+  try {
+    const items = await searchOpenLibrary(query);
+    await renderSearchResults(items);
+  } catch (error) {
+    console.error(error);
     searchResults.innerHTML = `
       <div class="empty-state">
-        <p>Searching the shelves… ✿</p>
+        <h3>Couldn't find those books</h3>
+        <p>Check your internet connection and try again.</p>
       </div>
     `;
+  }
+}
 
-    try {
-      const items = await searchOpenLibrary(query);
-      renderSearchResults(items);
-    } catch (error) {
-      console.error(error);
+// Used by scanner.js after a barcode decode.
+window.paperbloomSearch = performSearch;
 
-      searchResults.innerHTML = `
-        <div class="empty-state">
-          <h3>Couldn't find those books</h3>
-          <p>Check your internet connection and try again.</p>
-        </div>
-      `;
-    }
+if (searchForm && searchInput && searchResults) {
+  searchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const query = searchInput.value.trim();
+    if (query) performSearch(query);
   });
 }

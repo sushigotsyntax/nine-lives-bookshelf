@@ -39,3 +39,10 @@ def test_frontend_and_pwa_files_are_served(client):
     for path in ["/", "/search.html", "/library.html", "/profile.html",
                  "/manifest.json", "/service-worker.js"]:
         assert client.get(path).status_code == 200, path
+
+
+def test_scanner_assets_are_served(client):
+    search = client.get("/search.html")
+    assert "scan-button" in search.text
+    assert client.get("/js/scanner.js").status_code == 200
+    assert client.get("/js/vendor/html5-qrcode.min.js").status_code == 200
