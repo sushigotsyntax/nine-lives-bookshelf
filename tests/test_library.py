@@ -66,3 +66,8 @@ def test_every_page_has_mobile_navigation(client):
         assert "mobile-nav" in client.get(page).text, page
     css = client.get("/css/style.css").text
     assert "@media (max-width: 760px)" in css and ".mobile-nav {" in css
+
+
+def test_logo_is_served_and_used(client):
+    assert client.get("/assets/logo.svg").status_code == 200
+    assert "assets/logo.svg" in client.get("/login.html").text
