@@ -25,6 +25,7 @@ if (searchLanguage) {
 // Search Open Library instead of Google Books.
 const _searchCache = new Map();
 let _searchAbort = null;
+let _lastQuery = "";
 
 async function searchOpenLibrary(query) {
   const language = searchLanguage?.value || "";
@@ -52,8 +53,11 @@ async function searchOpenLibrary(query) {
 
   const data = await response.json();
   const ranked = rankSearchResults(data.docs ?? [], query, language);
-  await enrichWithEditions(ranked, language, query);
   _searchCache.set(cacheKey, ranked);
+  // Editions enrich in the background; first paint never waits on them.
+  enrichWithEditions(ranked, language, query).then(() => {
+    if (_lastQuery === query) renderSearchResults(ranked);
+  });
   return ranked;
 }
 
@@ -323,6 +327,7 @@ async function renderSearchResults(items) {
 
 async function performSearch(query) {
   if (!searchResults) return;
+  _lastQuery = query;
   if (searchMessage) searchMessage.hidden = true;
 
   searchResults.innerHTML = `
@@ -370,6 +375,23 @@ if (searchForm && searchInput && searchResults) {
   });
 }
 
+
+// Pre-warm the cache with books people most often shelve, so those
+// searches feel instant. Runs idle, never blocks typing.
+const POPULAR_QUERIES = [
+  "atomic habits", "the alchemist", "ikigai", "sapiens",
+  "the psychology of money", "harry potter", "1984 orwell",
+  "the subtle art of not giving a fuck", "deep work",
+  "the midnight library", "educated tara westover", "becoming michelle obama",
+];
+if ("requestIdleCallback" in window) {
+  requestIdleCallback(() => {
+    POPULAR_QUERIES.reduce(
+      (chain, q) => chain.then(() => searchOpenLibrary(q).catch(() => {})),
+      Promise.resolve()
+    );
+  }, { timeout: 4000 });
+}
 
 document.getElementById("manual-add-form")?.addEventListener("submit", async (event) => {
   event.preventDefault();
