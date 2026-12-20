@@ -38,7 +38,7 @@ async function searchOpenLibrary(query) {
   if (language) url.searchParams.set("language", language);
   url.searchParams.set(
     "fields",
-    "title,author_name,isbn,cover_i,publisher,language,edition_count,ratings_count,want_to_read_count"
+    "key,title,author_name,isbn,cover_i,publisher,language,edition_count,ratings_count,want_to_read_count"
   );
   url.searchParams.set("limit", "40");
 
@@ -52,6 +52,7 @@ async function searchOpenLibrary(query) {
 
   const data = await response.json();
   const ranked = rankSearchResults(data.docs ?? [], query, language);
+  await enrichWithEditions(ranked, language, query);
   _searchCache.set(cacheKey, ranked);
   return ranked;
 }
@@ -147,6 +148,49 @@ searchMessage?.querySelector(".search-message-close")
   });
 
 // Convert Open Library data into Nine Lives Bookshelf's existing book format.
+// A shelf holds a specific edition: its title, language, publisher,
+// year and ISBN. Resolve the best matching edition per work.
+async function enrichWithEditions(docs, language, query) {
+  const wanted = language || "eng";
+  await Promise.all(docs.slice(0, 8).map(async (doc) => {
+    if (!doc.key) return;
+    try {
+      const res = await fetch(
+        `https://openlibrary.org${doc.key}/editions.json?limit=50`
+      );
+      if (!res.ok) return;
+      const entries = (await res.json()).entries || [];
+      const qTokens = _normText(query).split(" ");
+      let best = null, bestScore = -1;
+      for (const e of entries) {
+        const langs = (e.languages || []).map((l) => l.key.split("/").pop());
+        let score = 0;
+        if (langs.includes(wanted)) score += 50;
+        else if (language) continue;
+        if (e.isbn_13?.length) score += 15;
+        if (e.covers?.length) score += 10;
+        if (e.publishers?.length) score += 8;
+        if (e.publish_date) score += 4;
+        const t = _normText(e.title);
+        for (const token of qTokens) if (t.split(" ").includes(token)) score += 6;
+        if (/independently published/i.test((e.publishers || [])[0] || "")) score -= 12;
+        if (score > bestScore) { bestScore = score; best = e; }
+      }
+      if (best) {
+        doc.edition = {
+          title: best.title,
+          publisher: (best.publishers || [])[0] || "",
+          year: (best.publish_date || "").match(/\d{4}/)?.[0] || "",
+          isbn: (best.isbn_13 || best.isbn_10 || [])[0] || "",
+          cover: best.covers?.[0] || null,
+          language: (best.languages || [])
+            .map((l) => l.key.split("/").pop())[0] || "",
+        };
+      }
+    } catch { /* work-level result still usable */ }
+  }));
+}
+
 function getBookDetails(item) {
   const isbnList = item.isbn ?? [];
 
@@ -157,12 +201,15 @@ function getBookDetails(item) {
     ? `https://covers.openlibrary.org/b/id/${item.cover_i}-M.jpg`
     : "";
 
+  const ed = item.edition || {};
   return {
-    title: item.title ?? "Untitled",
+    title: ed.title ?? item.title ?? "Untitled",
     author: (item.author_name ?? []).join(", ") || "Unknown author",
-    isbn: isbn13 ?? isbn10 ?? "",
-    cover_url: coverUrl,
-    publisher: (item.publisher ?? [])[0] ?? "",
+    isbn: ed.isbn || isbn13 || isbn10 || "",
+    cover_url: ed.cover
+      ? `https://covers.openlibrary.org/b/id/${ed.cover}-M.jpg`
+      : coverUrl,
+    publisher: ed.publisher || (item.publisher ?? [])[0] || "",
   };
 }
 
@@ -219,11 +266,15 @@ async function renderSearchResults(items) {
         <div class="book-info">
           <h3>${escapeSearchHTML(book.title)}</h3>
           <p>${escapeSearchHTML(book.author)}</p>
-          ${item.language?.length ? `<p class="book-language">${escapeSearchHTML(
-            [...new Set(item.language)]
-              .map((code) => LANGUAGE_NAMES[code] || code)
-              .slice(0, 3).join(" · ")
-          )}</p>` : ""}
+          <p class="book-language">${escapeSearchHTML(
+            [
+              item.edition?.language
+                ? (LANGUAGE_NAMES[item.edition.language] || item.edition.language)
+                : "",
+              item.edition?.publisher || "",
+              item.edition?.year || "",
+            ].filter(Boolean).join(" · ")
+          )}</p>
           <button
             class="primary-button"
             type="button"
