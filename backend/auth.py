@@ -155,61 +155,85 @@ def consume_reset_token(db: Session, token: str):
 
 
 def send_reset_email(email: str, token: str) -> bool:
-    """Send the reset link via Resend when configured.
+    """Send the reset link via Brevo (preferred) or Resend.
 
-    Without RESEND_API_KEY the link is logged server-side only, so local
-    development still works and production fails safe (no fake success
-    is claimed to the user either way: the endpoint always answers the
-    same, to avoid account enumeration).
+    Brevo's free tier delivers to any recipient once a single sender
+    address is verified; Resend's test sender only delivers to the
+    Resend account owner, which silently fails for other accounts.
+    Without any key configured the link is not emailed and the
+    endpoint still answers neutrally (no account enumeration).
     """
     import json
     import logging
     import os
     import urllib.request
 
+    log = logging.getLogger("nine-lives-bookshelf")
     base = os.environ.get(
         "APP_BASE_URL", "https://nine-lives-bookshelf.onrender.com"
     ).rstrip("/")
     link = f"{base}/reset.html?token={token}"
-    api_key = os.environ.get("RESEND_API_KEY")
-    if not api_key:
-        logging.getLogger("nine-lives-bookshelf").warning(
-            "Password reset requested but RESEND_API_KEY is not set; "
-            "reset link not emailed."
+    subject = "Reset your Nine Lives Bookshelf password 🐾"
+    html = (
+        "<p>Someone (hopefully you) asked to reset the password "
+        "for your Nine Lives Bookshelf account.</p>"
+        f'<p><a href="{link}">Choose a new password</a> — '
+        "this link works once and expires in an hour.</p>"
+        "<p>If this wasn't you, ignore this email; your shelf "
+        "is safe and Lily is asleep on it.</p>"
+    )
+    sender = os.environ.get("RESET_FROM_EMAIL", "")
+    brevo_key = os.environ.get("BREVO_API_KEY")
+    resend_key = os.environ.get("RESEND_API_KEY")
+
+    if brevo_key and sender:
+        payload = json.dumps(
+            {
+                "sender": {"name": "Nine Lives Bookshelf", "email": sender},
+                "to": [{"email": email}],
+                "subject": subject,
+                "htmlContent": html,
+            }
+        ).encode()
+        request = urllib.request.Request(
+            "https://api.brevo.com/v3/smtp/email",
+            data=payload,
+            headers={
+                "api-key": brevo_key,
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            method="POST",
+        )
+    elif resend_key:
+        payload = json.dumps(
+            {
+                "from": sender
+                or "Nine Lives Bookshelf <onboarding@resend.dev>",
+                "to": [email],
+                "subject": subject,
+                "html": html,
+            }
+        ).encode()
+        request = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {resend_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+    else:
+        log.warning(
+            "Password reset requested but no email provider is "
+            "configured (BREVO_API_KEY + RESET_FROM_EMAIL, or "
+            "RESEND_API_KEY); reset link not emailed."
         )
         return False
-    payload = json.dumps(
-        {
-            "from": os.environ.get(
-                "RESET_FROM_EMAIL",
-                "Nine Lives Bookshelf <onboarding@resend.dev>",
-            ),
-            "to": [email],
-            "subject": "Reset your Nine Lives Bookshelf password 🐾",
-            "html": (
-                "<p>Someone (hopefully you) asked to reset the password "
-                "for your Nine Lives Bookshelf account.</p>"
-                f'<p><a href="{link}">Choose a new password</a> — '
-                "this link works once and expires in an hour.</p>"
-                "<p>If this wasn't you, ignore this email; your shelf "
-                "is safe and Lily is asleep on it.</p>"
-            ),
-        }
-    ).encode()
-    request = urllib.request.Request(
-        "https://api.resend.com/emails",
-        data=payload,
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
-        method="POST",
-    )
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
             return response.status in (200, 201)
     except Exception:
-        logging.getLogger("nine-lives-bookshelf").exception(
-            "Password reset email failed to send."
-        )
+        log.exception("Password reset email failed to send.")
         return False
