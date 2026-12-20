@@ -70,7 +70,8 @@
 
   // App pages: show who is logged in + a logout button in the sidebar.
   const sidebarNote = document.querySelector(".sidebar-note");
-  if (!sidebarNote) return;
+  const topbar = document.querySelector(".topbar");
+  if (!sidebarNote && !topbar) return;
 
   apiRequest("/auth/me")
     .then((user) => {
@@ -87,7 +88,16 @@
         window.location.replace("./login.html");
       });
       box.append(label, logout);
-      sidebarNote.appendChild(box);
+      if (sidebarNote) sidebarNote.appendChild(box);
+      if (topbar) {
+        const topLogout = logout.cloneNode(true);
+        topLogout.classList.add("auth-logout-topbar");
+        topLogout.addEventListener("click", async () => {
+          try { await apiRequest("/auth/logout", { method: "POST" }); } catch {}
+          window.location.replace("./login.html");
+        });
+        topbar.appendChild(topLogout);
+      }
     })
     .catch(() => {}); // api.js redirects to login on 401
 })();

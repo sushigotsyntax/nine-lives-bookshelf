@@ -59,3 +59,10 @@ def test_shelf_tools_and_manual_add_are_present(client):
     assert "book-modal" in library
     search = client.get("/search.html").text
     assert "manual-add-form" in search and "cover-button" in search
+
+
+def test_every_page_has_mobile_navigation(client):
+    for page in ("/", "/search.html", "/library.html", "/profile.html"):
+        assert "mobile-nav" in client.get(page).text, page
+    css = client.get("/css/style.css").text
+    assert "@media (max-width: 760px)" in css and ".mobile-nav {" in css
