@@ -23,7 +23,14 @@ from backend.auth import (
     verify_password,
 )
 from backend.database import Base, engine, get_db
-from backend.models import Book, LibraryEntry, User, UserProfile, UserSession
+from backend.models import (
+    Book,
+    LibraryEntry,
+    PasswordResetToken,  # noqa: F401 - imported so create_all makes its table
+    User,
+    UserProfile,
+    UserSession,
+)
 from backend.schemas import (
     AddBookRequest,
     ForgotPasswordRequest,
