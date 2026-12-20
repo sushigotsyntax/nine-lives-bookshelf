@@ -133,9 +133,13 @@
         topbar.appendChild(topLogout);
       }
     })
-    .catch(() => {
-      localStorage.removeItem("nlb-authed");
-      window.location.replace("./login.html");
+    .catch((error) => {
+      // Only a real 401 means logged out. A slow network or a
+      // waking server must not bounce a signed-in user to login.
+      if (error && error.status === 401) {
+        localStorage.removeItem("nlb-authed");
+        window.location.replace("./login.html");
+      }
     });
 
   const resetForm = document.getElementById("reset-form");

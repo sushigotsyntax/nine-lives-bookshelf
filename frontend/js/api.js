@@ -26,7 +26,9 @@ async function apiRequest(endpoint, options = {}) {
       // Keep the default error message.
     }
 
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
   }
 
   if (response.status === 204) {

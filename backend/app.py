@@ -203,11 +203,19 @@ def me(req: Request, response: Response,
             )
         )
         if session is not None:
-            session.expires_at = (
-                datetime.now(timezone.utc) + timedelta(days=SESSION_DAYS)
-            )
-            db.commit()
-            set_session_cookie(response, req, token)
+            expires = session.expires_at
+            if expires.tzinfo is None:
+                expires = expires.replace(tzinfo=timezone.utc)
+            # Refresh at most once per half-life, not on every page.
+            if expires - datetime.now(timezone.utc) < timedelta(
+                days=SESSION_DAYS // 2
+            ):
+                session.expires_at = (
+                    datetime.now(timezone.utc)
+                    + timedelta(days=SESSION_DAYS)
+                )
+                db.commit()
+                set_session_cookie(response, req, token)
     return user
 
 
