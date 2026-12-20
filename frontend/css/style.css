@@ -1680,3 +1680,19 @@ input:focus, textarea:focus, select:focus {
   font-size: 1rem; color: var(--ink); cursor: pointer; padding: 4px;
 }
 @media (min-width: 761px) { .install-hint { left: auto; max-width: 380px; } }
+
+/* Topbar: never let the action buttons squish into the title. */
+.topbar { gap: 14px; }
+.topbar > div:first-child { min-width: 0; }
+.topbar .primary-button,
+.topbar .auth-logout-topbar {
+  flex: none; white-space: nowrap; margin-left: 0;
+}
+@media (max-width: 760px) {
+  .topbar { flex-wrap: wrap; align-items: flex-start; row-gap: 10px; }
+  .topbar > div:first-child { flex: 1 1 100%; }
+  .topbar .primary-button { padding: 10px 18px; min-height: 42px; }
+  .topbar .auth-logout-topbar {
+    padding: 10px 18px; min-height: 42px; border-radius: 999px;
+  }
+}
