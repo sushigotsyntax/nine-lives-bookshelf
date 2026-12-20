@@ -116,7 +116,14 @@ app.add_middleware(
 
 @app.get("/api/health")
 def health_check():
-    return {"status": "healthy", "app": "Nine Lives Bookshelf"}
+    # Dialect only, never the URL: makes a missing DATABASE_URL in
+    # production (silent SQLite fallback, data lost on restart)
+    # visible at a glance instead of mysterious logouts.
+    return {
+        "status": "healthy",
+        "app": "Nine Lives Bookshelf",
+        "database": engine.dialect.name,
+    }
 
 
 # Simple in-memory login throttle: 10 failures per email+IP per 15 min.
