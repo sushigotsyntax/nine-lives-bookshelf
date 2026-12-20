@@ -19,7 +19,7 @@ from backend.database import get_db
 from backend.models import User, UserSession
 
 SESSION_COOKIE = "nlb_session"
-SESSION_DAYS = 30
+SESSION_DAYS = 90
 _PBKDF2_ITERATIONS = 600_000
 
 

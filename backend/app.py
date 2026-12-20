@@ -1,4 +1,5 @@
 import time
+from datetime import datetime, timedelta, timezone
 from collections import defaultdict
 from pathlib import Path
 
@@ -11,6 +12,8 @@ from sqlalchemy.orm import Session, joinedload
 
 from backend.auth import (
     SESSION_COOKIE,
+    SESSION_DAYS,
+    _token_hash,
     clear_session_cookie,
     consume_reset_token,
     create_reset_token,
@@ -180,7 +183,24 @@ def logout(response: Response, db: Session = Depends(get_db),
 
 
 @app.get("/api/auth/me", response_model=UserResponse)
-def me(user: User = Depends(get_current_user)):
+def me(req: Request, response: Response,
+       user: User = Depends(get_current_user),
+       db: Session = Depends(get_db),
+       token: str | None = Cookie(default=None, alias=SESSION_COOKIE)):
+    # Rolling session: every visit extends sign-in, so closing the
+    # app never logs you out. Only explicit logout / password reset do.
+    if token:
+        session = db.scalar(
+            select(UserSession).where(
+                UserSession.token_hash == _token_hash(token)
+            )
+        )
+        if session is not None:
+            session.expires_at = (
+                datetime.now(timezone.utc) + timedelta(days=SESSION_DAYS)
+            )
+            db.commit()
+            set_session_cookie(response, req, token)
     return user
 
 

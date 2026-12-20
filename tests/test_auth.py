@@ -115,3 +115,26 @@ def test_reset_page_and_forgot_link_present(client):
     assert "auth-forgot" in client.get("/login.html").text
     reset = client.get("/reset.html")
     assert reset.status_code == 200 and "reset-form" in reset.text
+
+
+def test_frontend_js_has_no_broken_rename_identifiers():
+    # The Paperbloom rename once produced window.nine-lives-bookshelfX,
+    # a syntax error that silently killed text search and scanning.
+    import pathlib
+    import re
+
+    js_dir = pathlib.Path(__file__).resolve().parent.parent / "frontend" / "js"
+    for path in js_dir.glob("*.js"):
+        assert not re.search(r"nine-lives-bookshelf[A-Z]", path.read_text()), path
+
+
+def test_session_cookie_is_persistent_and_rolling(anon_client):
+    response = anon_client.post("/api/auth/register", json={
+        "email": "stay@example.com", "password": "stay-signed-in-1",
+        "display_name": "Stay",
+    })
+    cookie = response.headers["set-cookie"]
+    assert "Max-Age=" in cookie  # survives closing the app
+    me = anon_client.get("/api/auth/me")
+    assert me.status_code == 200
+    assert "Max-Age=" in me.headers["set-cookie"]  # rolling refresh

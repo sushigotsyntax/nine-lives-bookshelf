@@ -43,7 +43,7 @@
   }
 
   // Exposed for tests / debugging.
-  window.nine-lives-bookshelfNormaliseIsbn = normaliseScannedCode;
+  window.nlbNormaliseIsbn = normaliseScannedCode;
 
   async function stopScanner() {
     if (scanner && scanning) {

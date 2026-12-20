@@ -205,8 +205,8 @@ async function performSearch(query) {
 // Used by scanner.js after a barcode decode.
 window.nlbSearch = performSearch;
 window.nlbSearchOpenLibrary = searchOpenLibrary;
-window.nine-lives-bookshelfRenderResults = renderSearchResults;
-window.nine-lives-bookshelfGetBookDetails = getBookDetails;
+window.nlbRenderResults = renderSearchResults;
+window.nlbGetBookDetails = getBookDetails;
 
 if (searchForm && searchInput && searchResults) {
   searchForm.addEventListener("submit", (event) => {

@@ -190,7 +190,7 @@
         if (window.nlbSearch) window.nlbSearch(candidates[0]);
         return;
       }
-      await window.nine-lives-bookshelfRenderResults(ranked);
+      await window.nlbRenderResults(ranked);
       document.getElementById("search-results")
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (error) {
