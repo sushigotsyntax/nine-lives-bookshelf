@@ -6,7 +6,7 @@ from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import inspect, select, text, update
+from sqlalchemy import func, inspect, select, text, update
 from sqlalchemy.orm import Session, joinedload
 
 from backend.auth import (
@@ -224,6 +224,16 @@ def add_book(
             LibraryEntry.user_id == user.id,
         )
     )
+    if existing_entry is None and not request.isbn:
+        # No ISBN to match on: same title + author on this shelf is a duplicate.
+        existing_entry = db.scalar(
+            select(LibraryEntry).join(Book).where(
+                LibraryEntry.user_id == user.id,
+                func.lower(Book.title) == request.title.lower(),
+                func.lower(func.coalesce(Book.author, ""))
+                == (request.author or "").lower(),
+            )
+        )
 
     if existing_entry is not None:
         db.rollback()

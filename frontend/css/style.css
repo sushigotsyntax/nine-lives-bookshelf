@@ -1411,3 +1411,131 @@ svg {
   border: 1px solid var(--border-strong); border-radius: 999px;
   color: var(--lavender-bright); font-size: 0.92em;
 }
+
+/* =========================================================
+   Portfolio vibe (aka-sushi): cream paper, ink navy, lavender,
+   graph-paper grid, mono labels, pill buttons, sticker chips.
+   ========================================================= */
+:root {
+  color-scheme: light;
+  --paper: #FFF8EC; --ink: #141B34; --navy: #141B34; --navy-2: #1D2749;
+  --lav: #B8A6E8; --lav-soft: #E7DFFB; --lav-deep: #6D53B8;
+  --pink: #F2A7C3; --pink-soft: #FCE3EE; --mint: #8FD6AC; --mint-soft: #DFF3E6;
+  --butter: #FFE08A; --maroon: #7A2436;
+  --line: rgba(20,27,52,.16); --line-navy: rgba(255,248,236,.18);
+  --bg: var(--paper); --sidebar-bg: var(--navy);
+  --surface: #FFFDF6; --surface-raised: #FFFFFF;
+  --surface-glow: rgba(184,166,232,.18);
+  --lavender: var(--lav); --lavender-bright: var(--lav-deep);
+  --text: var(--ink); --muted: #454B6B; --muted-dim: #7A7FA3;
+  --border: var(--line); --border-strong: rgba(20,27,52,.4);
+  --radius: 18px;
+  --font: "Archivo", system-ui, sans-serif;
+  --serif: "Newsreader", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --hand: "Caveat", "Segoe Script", cursive;
+  --ease: cubic-bezier(.22,.9,.28,1); --spring: cubic-bezier(.34,1.4,.4,1);
+}
+body {
+  font-family: var(--font); color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+::selection { background: var(--lav); }
+h1, h2, h3 { letter-spacing: -.025em; line-height: 1.04; }
+h1 { font-weight: 900; }
+.eyebrow {
+  font-family: var(--mono); font-size: .78rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--lav-deep);
+}
+.sidebar {
+  background-color: var(--navy); color: var(--paper);
+  background-image:
+    linear-gradient(var(--line-navy) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-navy) 1px, transparent 1px);
+  background-size: 34px 34px;
+  border-right: 1.5px solid var(--ink);
+}
+.sidebar a, .sidebar .brand-copy, .sidebar-note { color: var(--paper); }
+.nav-link { border: 1.5px solid transparent; border-radius: 999px; }
+.nav-link:hover { border-color: var(--paper); transform: rotate(-.6deg); }
+.nav-link.active { background: var(--lav); color: var(--ink); border-color: var(--ink); }
+.mobile-nav {
+  background: var(--paper); border-top: 1.5px solid var(--ink); color: var(--ink);
+}
+.mobile-nav-link.active { color: var(--lav-deep); }
+.primary-button, .topbar-action {
+  background: var(--lav-deep); color: #FFF8EC;
+  border: 1.5px solid var(--ink); border-radius: 999px; font-weight: 700;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform .25s var(--spring), box-shadow .25s var(--ease);
+}
+.primary-button:hover, .topbar-action:hover {
+  transform: translateY(-2px); box-shadow: 5px 5px 0 var(--ink);
+}
+.primary-button:disabled { background: var(--mint-soft); color: var(--ink); box-shadow: none; }
+.welcome-card, .stat-card, .profile-panel, .profile-hero, .auth-card,
+.scanner-card, .delete-modal-card {
+  background: var(--surface); color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: var(--radius);
+  box-shadow: 5px 5px 0 rgba(20,27,52,.9);
+}
+.welcome-description, .profile-bio, .panel-caption { color: var(--muted); }
+.profile-quote {
+  font-family: var(--hand); font-size: 1.7rem; color: var(--lav-deep);
+  transform: rotate(-1.2deg);
+}
+.stat-icon {
+  background: var(--butter); border: 1.5px solid var(--ink);
+  border-radius: 12px; transform: rotate(-3deg);
+}
+.book-card {
+  background: var(--surface); border: 1.5px solid var(--ink);
+  border-radius: 14px; box-shadow: 4px 4px 0 rgba(20,27,52,.85);
+}
+.book-grid, .library-grid {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(100% - 14px),
+      var(--butter) calc(100% - 14px), var(--butter) calc(100% - 10px),
+      var(--ink) calc(100% - 10px), var(--ink) calc(100% - 8px), transparent 100%);
+  background-size: 100% 340px;
+}
+input, textarea, select {
+  background: #FFFFFF; color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 12px;
+}
+input:focus, textarea:focus, select:focus {
+  outline: 3px solid var(--lav); outline-offset: 1px;
+}
+.author-chip {
+  font-family: var(--mono); font-size: .82rem; font-weight: 600;
+  background: var(--lav-soft); color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 999px; padding: .35rem .8rem;
+}
+.author-chip:nth-child(odd) { transform: rotate(-1.5deg); display: inline-block; }
+.author-chip:nth-child(even) { transform: rotate(1.2deg); display: inline-block; }
+.empty-state {
+  background: var(--pink-soft); border: 1.5px dashed var(--ink);
+  border-radius: var(--radius); color: var(--ink);
+}
+.shelf-toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0;
+}
+.shelf-toolbar input[type="search"] { flex: 1 1 220px; padding: 12px 14px; }
+.shelf-toolbar select { padding: 12px; }
+.manual-add {
+  margin: 16px 0; background: var(--mint-soft);
+  border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 14px 18px;
+}
+.manual-add summary { cursor: pointer; font-weight: 700; font-family: var(--hand); font-size: 1.35rem; }
+.manual-add-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.manual-add-form input { flex: 1 1 160px; padding: 11px 13px; }
+.book-modal-cover { width: 140px; border-radius: 4px 10px 10px 4px; box-shadow: 4px 4px 0 rgba(20,27,52,.8); }
+.book-modal-details { text-align: left; display: grid; gap: 6px; }
+.book-modal-details dt { font-family: var(--mono); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--lav-deep); }
+.book-modal-details dd { margin: 0; }
+.auth-kitty { border: 1.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.page-footer { font-family: var(--hand); font-size: 1.25rem; color: var(--lav-deep); }

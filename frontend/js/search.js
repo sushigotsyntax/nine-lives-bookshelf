@@ -215,3 +215,23 @@ if (searchForm && searchInput && searchResults) {
     if (query) performSearch(query);
   });
 }
+
+
+document.getElementById("manual-add-form")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const message = document.getElementById("manual-add-message");
+  const book = {
+    title: document.getElementById("manual-title").value.trim(),
+    author: document.getElementById("manual-author").value.trim() || null,
+    isbn: document.getElementById("manual-isbn").value.replace(/[^0-9Xx]/g, "") || null,
+    cover_url: null,
+    publisher: null,
+  };
+  try {
+    await addBookToLibrary(book);
+    message.textContent = `“${book.title}” is on your shelf ♡`;
+    event.target.reset();
+  } catch (error) {
+    message.textContent = error.message || "Couldn't add that book.";
+  }
+});

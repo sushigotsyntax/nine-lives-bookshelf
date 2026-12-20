@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#171827" />
+  <meta name="theme-color" content="#FFF8EC" />
   <meta name="description" content="Check if a book is already on your Paperbloom shelf, or add it." />
   <title>Find a Book — Paperbloom</title>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@500;600&family=Newsreader:ital,opsz@1,6..72&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 
@@ -131,6 +133,17 @@
     aria-label="Dismiss notification"
   >×</button>
 </div>
+        <details class="manual-add">
+          <summary>Can't find it? Add it by hand ✎</summary>
+          <form id="manual-add-form" class="manual-add-form">
+            <input id="manual-title" required placeholder="Title (required)" aria-label="Title" />
+            <input id="manual-author" placeholder="Author" aria-label="Author" />
+            <input id="manual-isbn" placeholder="ISBN (optional)" aria-label="ISBN" />
+            <button class="primary-button" type="submit">Add to my shelf</button>
+          </form>
+          <p id="manual-add-message" aria-live="polite"></p>
+        </details>
+
         <div id="search-results" class="book-grid" aria-live="polite">
           <div class="empty-state">
             <span class="empty-flower">✿</span>

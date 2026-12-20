@@ -7,6 +7,8 @@
   <title>My Bookshelf — Paperbloom</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@500;600&family=Newsreader:ital,opsz@1,6..72&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
@@ -88,6 +90,18 @@
           <strong id="library-count">0</strong>
         </div>
 
+        <div class="shelf-toolbar">
+          <input id="shelf-search" type="search"
+                 placeholder="Search your shelf by title or author…"
+                 aria-label="Search your shelf" />
+          <select id="shelf-sort" aria-label="Sort your shelf">
+            <option value="recent">Recently added</option>
+            <option value="title">Title A–Z</option>
+            <option value="author">Author A–Z</option>
+          </select>
+          <button type="button" id="shelf-export" class="primary-button">Export CSV</button>
+        </div>
+
         <div id="library-books" class="library-grid">
           <div class="empty-state">
             <p>Opening your bookshelf… ✿</p>
@@ -120,6 +134,25 @@
     </div>
   </div>
 </div>
+
+  <div class="delete-modal" id="book-modal" hidden>
+    <div class="delete-modal-backdrop" id="book-modal-backdrop"></div>
+    <div class="delete-modal-card book-modal-card" role="dialog" aria-modal="true"
+         aria-labelledby="book-modal-title">
+      <img id="book-modal-cover" class="book-modal-cover" alt="" hidden />
+      <h2 id="book-modal-title"></h2>
+      <p id="book-modal-author"></p>
+      <dl class="book-modal-details">
+        <div><dt>ISBN</dt><dd id="book-modal-isbn">—</dd></div>
+        <div><dt>Publisher</dt><dd id="book-modal-publisher">—</dd></div>
+        <div><dt>On your shelf since</dt><dd id="book-modal-added">—</dd></div>
+      </dl>
+      <div class="delete-modal-actions">
+        <button type="button" id="book-modal-close">Back to shelf</button>
+        <button type="button" id="book-modal-remove">Remove from shelf</button>
+      </div>
+    </div>
+  </div>
 
   <script src="./js/api.js"></script>
   <script src="./js/library.js"></script>

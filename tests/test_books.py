@@ -28,3 +28,10 @@ def test_duplicate_isbn_is_rejected(client):
     payload = {"title": "Dune", "isbn": "9780441172719"}
     assert client.post("/api/library", json=payload).status_code == 201
     assert client.post("/api/library", json=payload).status_code == 409
+
+
+def test_duplicate_title_author_without_isbn_is_rejected(client):
+    payload = {"title": "Piranesi", "author": "Susanna Clarke"}
+    assert client.post("/api/library", json=payload).status_code == 201
+    assert client.post("/api/library", json={
+        "title": "piranesi", "author": "susanna clarke"}).status_code == 409

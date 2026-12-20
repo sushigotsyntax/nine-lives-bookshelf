@@ -51,3 +51,11 @@ def test_scanner_assets_are_served(client):
 
 def test_cover_recognition_assets_are_served(client):
     assert client.get("/js/cover.js").status_code == 200
+
+
+def test_shelf_tools_and_manual_add_are_present(client):
+    library = client.get("/library.html").text
+    assert "shelf-search" in library and "shelf-sort" in library
+    assert "book-modal" in library
+    search = client.get("/search.html").text
+    assert "manual-add-form" in search and "cover-button" in search

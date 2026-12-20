@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#171827" />
+  <meta name="theme-color" content="#FFF8EC" />
   <meta name="description" content="Paperbloom — your little home for books." />
 
   <title>Paperbloom — My Digital Bookshelf</title>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@500;600&family=Newsreader:ital,opsz@1,6..72&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 
@@ -150,46 +152,6 @@
 
       </section>
 
-      <!-- Find a Book page -->
-      <section class="page-content" id="search-page" hidden>
-        <section class="section-heading">
-          <div>
-            <p class="eyebrow">A LITTLE BOOK DISCOVERY</p>
-            <h1>Do I already own this? ♡</h1>
-            <p>Search for a book and add it to your shelves.</p>
-          </div>
-        </section>
-
-        <form id="book-search-form" class="search-form">
-          <input
-            id="book-search-input"
-            type="search"
-            placeholder="Search by title, author, or ISBN..."
-            aria-label="Search books"
-            required
-          />
-          <button class="primary-button" type="submit">
-            Find books →
-          </button>
-        </form>
-
-        <div
-          id="search-results"
-          class="book-grid"
-          aria-live="polite"
-        >
-          <div class="empty-state">
-            <span class="empty-flower">✿</span>
-            <h3>Check before you buy it twice</h3>
-            <p>Search for a book to see its cover and details.</p>
-          </div>
-        </div>
-
-        <footer class="page-footer">
-          <span>paperbloom ♡</span>
-          <span>every book begins somewhere</span>
-        </footer>
-      </section>
     </main>
 
     <nav class="mobile-nav" aria-label="Mobile navigation">
@@ -216,9 +178,6 @@
 
   <script src="./js/api.js"></script>
   <script src="./js/library.js"></script>
-  <script src="./js/vendor/html5-qrcode.min.js"></script>
-  <script src="./js/search.js"></script>
-  <script src="./js/scanner.js"></script>
   <script src="./js/app.js"></script>
   <script src="./js/auth.js"></script>
 </body>
