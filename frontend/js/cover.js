@@ -110,7 +110,7 @@
   }
 
   // Pure helpers, exposed for tests/debugging.
-  window.paperbloomCoverMatch = {
+  window.nlbCoverMatch = {
     extractCandidates, candidatesFromOcrData, scoreDoc, rankDocs,
   };
 
@@ -180,17 +180,17 @@
       const allDocs = [];
       for (const query of candidates) {
         try {
-          allDocs.push(...await window.paperbloomSearchOpenLibrary(query));
+          allDocs.push(...await window.nlbSearchOpenLibrary(query));
         } catch { /* try next candidate */ }
         if (allDocs.length >= 24) break;
       }
       const ranked = rankDocs(allDocs, ocrText).slice(0, 12);
       modal.hidden = true;
       if (!ranked.length) {
-        if (window.paperbloomSearch) window.paperbloomSearch(candidates[0]);
+        if (window.nlbSearch) window.nlbSearch(candidates[0]);
         return;
       }
-      await window.paperbloomRenderResults(ranked);
+      await window.nine-lives-bookshelfRenderResults(ranked);
       document.getElementById("search-results")
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (error) {

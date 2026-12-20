@@ -1,5 +1,5 @@
 /* =========================================================
-   PAPERBLOOM — Complete stylesheet
+   NINE LIVES BOOKSHELF — Complete stylesheet
    Dreamy midnight palette, soft halos, lilies & sleepy kitties
    ========================================================= */
 
@@ -783,7 +783,7 @@ svg {
   bottom: 5vh;
   width: clamp(220px, 22vw, 330px);
   height: clamp(340px, 42vw, 500px);
-  background-image: url("../assets/paperbloom-lilies.png");
+  background-image: url("../assets/lilies.png");
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
@@ -812,7 +812,7 @@ svg {
   z-index: 1;
 }
 
-/* ===== Paperbloom: book search form ===== */
+/* ===== Nine Lives Bookshelf: book search form ===== */
 
 .search-form {
   display: flex;
@@ -890,7 +890,7 @@ svg {
   }
 }
 
-/* ===== Paperbloom: spacious book search results ===== */
+/* ===== Nine Lives Bookshelf: spacious book search results ===== */
 
 #search-results {
   display: grid;
@@ -987,7 +987,7 @@ svg {
   }
 }
 
-/* ===== Paperbloom: My Library layout fix ===== */
+/* ===== Nine Lives Bookshelf: My Library layout fix ===== */
 
 #library-books {
   display: grid;
@@ -1063,7 +1063,7 @@ svg {
   }
 }
 
-/* ===== Paperbloom: Book removal & confirmation modal ===== */
+/* ===== Nine Lives Bookshelf: Book removal & confirmation modal ===== */
 
 .remove-book-button {
   display: inline-flex;
@@ -1236,7 +1236,7 @@ svg {
   }
 }
 
-/* ===== Paperbloom toast notification fix ===== */
+/* ===== Nine Lives Bookshelf toast notification fix ===== */
 
 #search-message.search-message {
   position: fixed;
@@ -1373,7 +1373,7 @@ svg {
 .scanner-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 
 /* ===== Bookshelf styling: books stand on shelves =====
-   Paperbloom is a digital bookshelf of owned physical books, so the
+   Nine Lives Bookshelf is a digital bookshelf of owned physical books, so the
    grids read as shelves: a plank under each row, covers with a spine
    edge and a soft shadow, lifting slightly when touched. */
 .book-grid, .library-grid {

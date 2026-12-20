@@ -1,4 +1,4 @@
--- Paperbloom schema (PostgreSQL; SQLite locally for development).
+-- Nine Lives Bookshelf schema (PostgreSQL; SQLite locally for development).
 -- The app creates/upgrades these tables on startup (backend/app.py
 -- ensure_schema); this file documents the current shape.
 

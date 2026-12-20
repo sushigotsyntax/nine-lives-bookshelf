@@ -5,7 +5,7 @@ services:
     env_file:
       - .env.docker
     volumes:
-      - paperbloom_data:/var/lib/postgresql/data
+      - nine-lives-bookshelf_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
@@ -28,4 +28,4 @@ services:
         condition: service_healthy
 
 volumes:
-  paperbloom_data:
+  nine-lives-bookshelf_data:

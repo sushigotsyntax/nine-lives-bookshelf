@@ -62,7 +62,7 @@ ensure_schema()
 
 
 app = FastAPI(
-    title="Paperbloom API",
+    title="Nine Lives Bookshelf API",
     description="Your digital bookshelf: every physical book you own, remembered.",
     version="0.1.0",
 )
@@ -101,7 +101,7 @@ app.add_middleware(
 
 @app.get("/api/health")
 def health_check():
-    return {"status": "healthy", "app": "Paperbloom"}
+    return {"status": "healthy", "app": "Nine Lives Bookshelf"}
 
 
 # Simple in-memory login throttle: 10 failures per email+IP per 15 min.

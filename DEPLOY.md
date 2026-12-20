@@ -1,10 +1,10 @@
-# Deploying Paperbloom
+# Deploying Nine Lives Bookshelf
 
-Paperbloom is one container (FastAPI serves the API and the frontend) plus
+Nine Lives Bookshelf is one container (FastAPI serves the API and the frontend) plus
 a PostgreSQL database. It honours the host-injected `PORT` and reads
 `DATABASE_URL` from the environment.
 
-> **Accounts:** Paperbloom requires login; each user has their own
+> **Accounts:** Nine Lives Bookshelf requires login; each user has their own
 > bookshelf. Registration is open, so anyone can create an account —
 > close registration in `backend/app.py` if you want a private instance.
 
@@ -15,7 +15,7 @@ a PostgreSQL database. It honours the host-injected `PORT` and reads
 2. In Render: **New → Blueprint**, select this repository. `render.yaml`
    defines the free Docker web service.
 3. When prompted, paste the Neon connection string as `DATABASE_URL`.
-4. Deploy. You get an HTTPS URL like `https://paperbloom.onrender.com`.
+4. Deploy. You get an HTTPS URL like `https://nine-lives-bookshelf.onrender.com`.
 
 Free-tier trade-off: the Render service sleeps after ~15 minutes idle and
 takes about a minute to wake. Neon free Postgres does not expire, unlike
@@ -31,7 +31,7 @@ connection string. No sleeping.
 ## Use it like an app
 
 - **iPhone:** open the live URL in Safari → Share → *Add to Home Screen*.
-  Paperbloom is an installable PWA (manifest + service worker + icons).
+  Nine Lives Bookshelf is an installable PWA (manifest + service worker + icons).
 - **Android APK:** an APK is just a wrapper around the live site, so the
   site must be live on HTTPS first. Then go to pwabuilder.com, enter the
   URL, and generate the Android package (a Trusted Web Activity). It also

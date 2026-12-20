@@ -1,7 +1,7 @@
 const API_BASE_URL = "/api";
 
 /**
- * Send a request to the Paperbloom backend.
+ * Send a request to the Nine Lives Bookshelf backend.
  */
 async function apiRequest(endpoint, options = {}) {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {

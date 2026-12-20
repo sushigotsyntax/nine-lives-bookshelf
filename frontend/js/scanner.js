@@ -43,7 +43,7 @@
   }
 
   // Exposed for tests / debugging.
-  window.paperbloomNormaliseIsbn = normaliseScannedCode;
+  window.nine-lives-bookshelfNormaliseIsbn = normaliseScannedCode;
 
   async function stopScanner() {
     if (scanner && scanning) {
@@ -62,8 +62,8 @@
     }
     await stopScanner();
     if (searchInput) searchInput.value = isbn;
-    if (typeof window.paperbloomSearch === "function") {
-      window.paperbloomSearch(isbn);
+    if (typeof window.nlbSearch === "function") {
+      window.nlbSearch(isbn);
     }
   }
 

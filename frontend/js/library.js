@@ -154,7 +154,7 @@ async function loadLibrary() {
     container.innerHTML = `
       <div class="empty-state">
         <h3>Couldn't open your bookshelf</h3>
-        <p>Please check that the Paperbloom backend is running.</p>
+        <p>Please check that the Nine Lives Bookshelf backend is running.</p>
         <button class="primary-button" id="retry-library" type="button">
           Try again →
         </button>
@@ -260,7 +260,7 @@ document.addEventListener("DOMContentLoaded", loadLibrary);
         r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      a.download = "paperbloom-shelf.csv";
+      a.download = "nine-lives-bookshelf.csv";
       a.click();
       URL.revokeObjectURL(a.href);
     });

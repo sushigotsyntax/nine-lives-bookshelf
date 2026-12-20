@@ -1,4 +1,4 @@
-🌸 Paperbloom
+🌸 Nine Lives Bookshelf
 
 A digital bookshelf for the physical books you own — so in a bookstore you always know whether you already have that book.
 
@@ -6,7 +6,7 @@ A digital bookshelf for the physical books you own — so in a bookstore you alw
 
 Book Search: Search for books using the Open Library API.
 
-Your Bookshelf: Add books you own by scanning the cover, scanning the barcode, or searching; Paperbloom checks your shelf first so you don't buy duplicates.
+Your Bookshelf: Add books you own by scanning the cover, scanning the barcode, or searching; Nine Lives Bookshelf checks your shelf first so you don't buy duplicates.
 
 Bookshelf: See every book you own, with covers, in one place. Not a reader, not a reading-status tracker — a shelf.
 
@@ -50,7 +50,7 @@ Open Library API
 
 📁 Project Structure
 
-paperbloom/
+nine-lives-bookshelf/
 ├── backend/
 │   ├── app.py
 │   ├── database.py
@@ -86,7 +86,7 @@ pip install -r backend/requirements.txt
 uvicorn backend.app:app --reload --port 8000
 ```
 
-With no `.env`, Paperbloom uses a local `paperbloom.db` SQLite file.
+With no `.env`, Nine Lives Bookshelf uses a local `nine-lives-bookshelf.db` SQLite file.
 Open http://localhost:8000 — the backend serves the frontend, so there
 is no separate frontend server to run.
 
@@ -123,7 +123,7 @@ Use .env.example to document the required variable names with placeholder values
 
 🗄️ Database
 
-Paperbloom uses PostgreSQL for persistent storage.
+Nine Lives Bookshelf uses PostgreSQL for persistent storage.
 
 The current data model includes:
 
@@ -151,4 +151,4 @@ Expand library features in later phases
 
 📌 Project Status
 
-Paperbloom is under active development. Features, architecture, and deployment configuration may change as the project progresses.
+Nine Lives Bookshelf is under active development. Features, architecture, and deployment configuration may change as the project progresses.

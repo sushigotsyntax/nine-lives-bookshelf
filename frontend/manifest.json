@@ -1,7 +1,7 @@
 {
-  "name": "Paperbloom",
-  "short_name": "Paperbloom",
-  "description": "Your personal physical book library.",
+  "name": "Nine Lives Bookshelf",
+  "short_name": "Nine Lives",
+  "description": "Your digital bookshelf of physical books you own.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -21,7 +21,7 @@
       "purpose": "any"
     },
     {
-      "src": "./assets/paperbloom-kitty.png",
+      "src": "./assets/kitty.png",
       "sizes": "600x600",
       "type": "image/png",
       "purpose": "any"

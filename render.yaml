@@ -4,7 +4,7 @@
 # Postgres connection string, since Render's free Postgres expires in 30 days.
 services:
   - type: web
-    name: paperbloom
+    name: nine-lives-bookshelf
     runtime: docker
     plan: free
     branch: master

@@ -62,7 +62,7 @@ searchMessage?.querySelector(".search-message-close")
     searchMessage.hidden = true;
   });
 
-// Convert Open Library data into Paperbloom's existing book format.
+// Convert Open Library data into Nine Lives Bookshelf's existing book format.
 function getBookDetails(item) {
   const isbnList = item.isbn ?? [];
 
@@ -203,10 +203,10 @@ async function performSearch(query) {
 }
 
 // Used by scanner.js after a barcode decode.
-window.paperbloomSearch = performSearch;
-window.paperbloomSearchOpenLibrary = searchOpenLibrary;
-window.paperbloomRenderResults = renderSearchResults;
-window.paperbloomGetBookDetails = getBookDetails;
+window.nlbSearch = performSearch;
+window.nlbSearchOpenLibrary = searchOpenLibrary;
+window.nine-lives-bookshelfRenderResults = renderSearchResults;
+window.nine-lives-bookshelfGetBookDetails = getBookDetails;
 
 if (searchForm && searchInput && searchResults) {
   searchForm.addEventListener("submit", (event) => {

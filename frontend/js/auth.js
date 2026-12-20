@@ -27,7 +27,7 @@
       submit.textContent = registering ? "Create account →" : "Log in →";
       switchText.textContent = registering
         ? "Already have an account?"
-        : "New to Paperbloom?";
+        : "New to Nine Lives Bookshelf?";
       switchButton.textContent = registering ? "Log in" : "Create an account";
       password.autocomplete = registering ? "new-password" : "current-password";
       message.textContent = "";
@@ -40,10 +40,10 @@
     // Already logged in? Skip straight to the library.
     apiRequest("/auth/me")
       .then(() => {
-        localStorage.setItem("paperbloom-authed", "1");
+        localStorage.setItem("nlb-authed", "1");
         window.location.replace("./index.html");
       })
-      .catch(() => localStorage.removeItem("paperbloom-authed"));
+      .catch(() => localStorage.removeItem("nlb-authed"));
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -62,7 +62,7 @@
           method: "POST",
           body: JSON.stringify(payload),
         });
-        localStorage.setItem("paperbloom-authed", "1");
+        localStorage.setItem("nlb-authed", "1");
         window.location.replace("./index.html");
       } catch (error) {
         message.textContent = error.message || "Something went wrong. Try again.";
@@ -79,7 +79,7 @@
 
   apiRequest("/auth/me")
     .then((user) => {
-      localStorage.setItem("paperbloom-authed", "1");
+      localStorage.setItem("nlb-authed", "1");
       const box = document.createElement("div");
       box.className = "auth-user-box";
       const label = document.createElement("p");
@@ -90,8 +90,8 @@
       logout.textContent = "Log out";
       logout.addEventListener("click", async () => {
         try { await apiRequest("/auth/logout", { method: "POST" }); } catch {}
-          localStorage.removeItem("paperbloom-authed");
-        localStorage.removeItem("paperbloom-authed");
+          localStorage.removeItem("nlb-authed");
+        localStorage.removeItem("nlb-authed");
         window.location.replace("./login.html");
       });
       box.append(label, logout);
@@ -101,15 +101,15 @@
         topLogout.classList.add("auth-logout-topbar");
         topLogout.addEventListener("click", async () => {
           try { await apiRequest("/auth/logout", { method: "POST" }); } catch {}
-          localStorage.removeItem("paperbloom-authed");
-        localStorage.removeItem("paperbloom-authed");
+          localStorage.removeItem("nlb-authed");
+        localStorage.removeItem("nlb-authed");
           window.location.replace("./login.html");
         });
         topbar.appendChild(topLogout);
       }
     })
     .catch(() => {
-      localStorage.removeItem("paperbloom-authed");
+      localStorage.removeItem("nlb-authed");
       window.location.replace("./login.html");
     });
 })();

@@ -69,5 +69,5 @@ def test_every_page_has_mobile_navigation(client):
 
 
 def test_logo_is_served_and_used(client):
-    assert client.get("/assets/logo.svg").status_code == 200
-    assert "assets/logo.svg" in client.get("/login.html").text
+    assert client.get("/assets/logo.png").status_code == 200
+    assert "assets/logo.png" in client.get("/login.html").text
