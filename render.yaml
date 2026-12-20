@@ -1,0 +1,14 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Deploy: Render dashboard -> New -> Blueprint -> select this repo.
+# DATABASE_URL is asked for at deploy time; use a Neon (free, persistent)
+# Postgres connection string, since Render's free Postgres expires in 30 days.
+services:
+  - type: web
+    name: paperbloom
+    runtime: docker
+    plan: free
+    branch: master
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
