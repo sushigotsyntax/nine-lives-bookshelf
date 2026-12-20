@@ -33,7 +33,7 @@ async function searchOpenLibrary(query) {
     "fields",
     "title,author_name,isbn,cover_i,publisher,language"
   );
-  url.searchParams.set("limit", "12");
+  url.searchParams.set("limit", "40");
 
   const response = await fetch(url);
 
@@ -44,8 +44,47 @@ async function searchOpenLibrary(query) {
   }
 
   const data = await response.json();
-  return data.docs ?? [];
+  return rankSearchResults(data.docs ?? [], query);
 }
+
+const JUNK_TITLE = /\b(summary|summaries|workbook|journal|study guide|companion|analysis of|sparknotes|cliffsnotes|gradesaver|quicklet|book club|discussion guide|coloring|planner)\b/i;
+
+function _normText(value) {
+  return String(value || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+
+// Open Library relevance buries the real book under summaries,
+// workbooks and duplicate editions. Re-rank for "the book in my hand".
+function rankSearchResults(docs, query) {
+  const q = _normText(query);
+  const qTokens = new Set(q.split(" ").filter((t) => t.length > 2));
+  const seen = new Set();
+  const scored = [];
+  for (const doc of docs) {
+    const title = _normText(doc.title);
+    const author = _normText((doc.author_name || [])[0]);
+    const dedupeKey = title + "|" + author;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+    let score = 0;
+    if (title === q) score += 100;
+    else if (q && title.startsWith(q)) score += 60;
+    else if (q && title.includes(q)) score += 40;
+    for (const token of qTokens) {
+      if (title.split(" ").includes(token)) score += 8;
+      if (author.split(" ").includes(token)) score += 6;
+    }
+    if (doc.cover_i) score += 5;
+    if (doc.isbn?.length) score += 5;
+    if (JUNK_TITLE.test(doc.title || "")) score -= 80;
+    if ((doc.title || "").length > 80) score -= 10;
+    scored.push({ doc, score });
+  }
+  return scored.sort((a, b) => b.score - a.score)
+    .slice(0, 12).map((entry) => entry.doc);
+}
+window.nlbRankSearchResults = rankSearchResults;
 
 function escapeSearchHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({
