@@ -1719,3 +1719,13 @@ input:focus, textarea:focus, select:focus {
   background: #FFFFFF; color: var(--ink);
   border: 1.5px solid var(--ink); border-radius: 12px;
 }
+
+/* Language filter in book search */
+.search-language {
+  padding: 12px 14px; border: 1.5px solid var(--ink); border-radius: 999px;
+  background: var(--surface); color: var(--ink); font: inherit; cursor: pointer;
+}
+.book-language {
+  font-family: "IBM Plex Mono", monospace; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+}

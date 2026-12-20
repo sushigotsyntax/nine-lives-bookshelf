@@ -2,15 +2,36 @@ const searchForm = document.getElementById("book-search-form");
 const searchInput = document.getElementById("book-search-input");
 const searchResults = document.getElementById("search-results");
 const searchMessage = document.getElementById("search-message");
+const searchLanguage = document.getElementById("search-language");
+
+const LANGUAGE_NAMES = {
+  eng: "English", hin: "Hindi", urd: "Urdu", ben: "Bengali",
+  tam: "Tamil", tel: "Telugu", mar: "Marathi", guj: "Gujarati",
+  pan: "Punjabi", kan: "Kannada", mal: "Malayalam", san: "Sanskrit",
+  fre: "French", ger: "German", spa: "Spanish", jpn: "Japanese",
+  kor: "Korean",
+};
+
+if (searchLanguage) {
+  searchLanguage.value = localStorage.getItem("nlb-search-language") || "";
+  searchLanguage.addEventListener("change", () => {
+    localStorage.setItem("nlb-search-language", searchLanguage.value);
+    if (searchInput && searchInput.value.trim()) {
+      searchForm?.requestSubmit();
+    }
+  });
+}
 
 // Search Open Library instead of Google Books.
 async function searchOpenLibrary(query) {
   const url = new URL("https://openlibrary.org/search.json");
 
   url.searchParams.set("q", query);
+  const language = searchLanguage?.value || "";
+  if (language) url.searchParams.set("language", language);
   url.searchParams.set(
     "fields",
-    "title,author_name,isbn,cover_i,publisher"
+    "title,author_name,isbn,cover_i,publisher,language"
   );
   url.searchParams.set("limit", "12");
 
@@ -101,7 +122,7 @@ async function renderSearchResults(items) {
     searchResults.innerHTML = `
       <div class="empty-state">
         <h3>No books found</h3>
-        <p>Try another title, author, or ISBN.</p>
+        <p>Try another title, author, or ISBN — or clear the language filter.</p>
       </div>
     `;
     return;
@@ -132,6 +153,11 @@ async function renderSearchResults(items) {
         <div class="book-info">
           <h3>${escapeSearchHTML(book.title)}</h3>
           <p>${escapeSearchHTML(book.author)}</p>
+          ${item.language?.length ? `<p class="book-language">${escapeSearchHTML(
+            [...new Set(item.language)]
+              .map((code) => LANGUAGE_NAMES[code] || code)
+              .slice(0, 3).join(" · ")
+          )}</p>` : ""}
           <button
             class="primary-button"
             type="button"
