@@ -1,6 +1,6 @@
 // Paperbloom app-shell cache: pages/assets work offline, API and book
 // search always go to the network so the library is never stale.
-const CACHE_NAME = "paperbloom-shell-v2";
+const CACHE_NAME = "paperbloom-shell-v3";
 const SHELL = [
   "./index.html",
   "./search.html",
@@ -12,6 +12,9 @@ const SHELL = [
   "./js/library.js",
   "./js/search.js",
   "./js/scanner.js",
+  "./js/cover.js",
+  "./js/auth.js",
+  "./login.html",
   "./js/vendor/html5-qrcode.min.js",
   "./manifest.json",
 ];

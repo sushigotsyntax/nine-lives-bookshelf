@@ -99,19 +99,26 @@
             required
           />
           <button class="primary-button" type="submit">Find books →</button>
-          <button class="primary-button scan-button" type="button" id="scan-button">
-            Scan barcode ⌗
+          <button class="primary-button scan-button" type="button" id="cover-button">
+            Scan cover 📷
           </button>
+          <input id="cover-file-input" type="file" accept="image/*"
+                 capture="environment" hidden />
         </form>
 
         <div id="scanner-modal" class="scanner-modal" hidden role="dialog" aria-modal="true" aria-labelledby="scanner-title">
           <div class="scanner-backdrop" id="scanner-backdrop"></div>
           <div class="scanner-card">
-            <h2 id="scanner-title">Scan a book barcode</h2>
-            <p class="scanner-hint">Point your camera at the ISBN barcode on the back cover.</p>
-            <div id="scanner-reader" class="scanner-reader"></div>
-            <p id="scanner-status" class="scanner-status" aria-live="polite">Starting camera…</p>
-            <button class="primary-button" type="button" id="scanner-close">Close scanner</button>
+            <h2 id="scanner-title">Scan a book</h2>
+            <p class="scanner-hint">Photograph the cover — I'll read the title and author and find the best match.</p>
+            <img id="cover-preview" class="cover-preview" alt="Your cover photo" hidden />
+            <div id="scanner-reader" class="scanner-reader" hidden></div>
+            <p id="scanner-status" class="scanner-status" aria-live="polite"></p>
+            <div class="scanner-actions">
+              <button class="primary-button" type="button" id="cover-again-button">Take / upload photo</button>
+              <button class="primary-button" type="button" id="scan-button">Scan barcode instead</button>
+              <button class="primary-button" type="button" id="scanner-close">Close</button>
+            </div>
           </div>
         </div>
 
@@ -166,6 +173,8 @@
   <script src="./js/vendor/html5-qrcode.min.js"></script>
   <script src="./js/search.js"></script>
   <script src="./js/scanner.js"></script>
+  <script src="./js/cover.js"></script>
   <script src="./js/app.js"></script>
+  <script src="./js/auth.js"></script>
 </body>
 </html>

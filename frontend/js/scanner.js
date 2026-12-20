@@ -69,6 +69,9 @@
 
   async function startScanner() {
     modal.hidden = false;
+    document.getElementById("scanner-reader").hidden = false;
+    const preview = document.getElementById("cover-preview");
+    if (preview) preview.hidden = true;
     status.textContent = "Starting camera…";
 
     if (typeof Html5Qrcode === "undefined") {
@@ -108,6 +111,9 @@
   }
 
   scanButton.addEventListener("click", startScanner);
+  document.getElementById("cover-again-button")?.addEventListener("click", () => {
+    document.getElementById("cover-file-input")?.click();
+  });
   closeButton?.addEventListener("click", stopScanner);
   backdrop?.addEventListener("click", stopScanner);
   document.addEventListener("keydown", (event) => {

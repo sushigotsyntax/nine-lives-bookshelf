@@ -204,6 +204,9 @@ async function performSearch(query) {
 
 // Used by scanner.js after a barcode decode.
 window.paperbloomSearch = performSearch;
+window.paperbloomSearchOpenLibrary = searchOpenLibrary;
+window.paperbloomRenderResults = renderSearchResults;
+window.paperbloomGetBookDetails = getBookDetails;
 
 if (searchForm && searchInput && searchResults) {
   searchForm.addEventListener("submit", (event) => {

@@ -22,7 +22,7 @@ def test_add_list_and_remove_book(client):
 def test_profile_round_trip(client):
     profile = client.get("/api/profile")
     assert profile.status_code == 200
-    assert profile.json()["display_name"] == "Your reading nook"
+    assert profile.json()["display_name"] == "Sushi"  # from the account
 
     updated = client.put(
         "/api/profile",
@@ -43,6 +43,11 @@ def test_frontend_and_pwa_files_are_served(client):
 
 def test_scanner_assets_are_served(client):
     search = client.get("/search.html")
-    assert "scan-button" in search.text
+    assert "cover-button" in search.text
+    assert "scan-button" in search.text  # barcode stays as secondary
     assert client.get("/js/scanner.js").status_code == 200
     assert client.get("/js/vendor/html5-qrcode.min.js").status_code == 200
+
+
+def test_cover_recognition_assets_are_served(client):
+    assert client.get("/js/cover.js").status_code == 200
