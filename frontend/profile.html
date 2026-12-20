@@ -19,7 +19,7 @@
       align-items: center;
       gap: 22px;
       padding: 28px;
-      background: linear-gradient(125deg, rgba(197,189,246,.13), rgba(240,201,225,.08));
+      background: linear-gradient(125deg, var(--lav-soft), var(--pink-soft));
       border: 1px solid var(--border);
       border-radius: 22px;
     }
@@ -28,9 +28,9 @@
       width: 88px;
       height: 88px;
       place-items: center;
-      color: var(--pink);
-      background: rgba(240,201,225,.10);
-      border: 1px solid rgba(240,201,225,.25);
+      color: var(--maroon);
+      background: var(--pink-soft);
+      border: 1.5px solid var(--ink);
       border-radius: 50%;
       font-size: 40px;
     }
@@ -47,7 +47,7 @@
     .profile-quote {
       margin: 18px 0 0;
       padding-left: 14px;
-      border-left: 2px solid var(--pink);
+      border-left: 2px solid var(--lav-deep);
       font-style: italic;
     }
     .profile-edit {
@@ -64,7 +64,7 @@
     .profile-panel {
       min-width: 0;
       padding: 22px;
-      background: rgba(32,34,55,.82);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 19px;
     }
@@ -91,11 +91,11 @@
       padding: 18px;
       place-content: center;
       text-align: center;
-      background: rgba(197,189,246,.035);
-      border: 1px dashed rgba(197,189,246,.22);
+      background: var(--pink-soft);
+      border: 1.5px dashed var(--ink);
       border-radius: 15px;
     }
-    .profile-placeholder span { color: var(--pink); font-size: 25px; }
+    .profile-placeholder span { color: var(--maroon); font-size: 25px; }
     .profile-placeholder p {
       margin: 8px 0 0;
       color: var(--muted);
