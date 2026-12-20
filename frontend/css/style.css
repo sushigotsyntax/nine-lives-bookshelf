@@ -1729,3 +1729,23 @@ input:focus, textarea:focus, select:focus {
   font-family: "IBM Plex Mono", monospace; font-size: 11px;
   text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
 }
+
+/* Compact search result rows: cover left, details right, fast to scan */
+.search-book-card {
+  display: grid; grid-template-columns: 84px 1fr; gap: 16px;
+  align-items: start; text-align: left;
+}
+.search-book-card .book-cover {
+  width: 84px; aspect-ratio: 2 / 3; min-height: 0; overflow: hidden;
+  border-radius: 8px;
+}
+.search-book-card .book-cover img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.search-book-card .cover-placeholder {
+  width: 100%; height: 100%; display: grid; place-items: center;
+  background: var(--lav-soft); font-size: 28px;
+}
+.search-book-card .book-info h3 { margin: 2px 0 4px; font-size: 19px; }
+.search-book-card .book-info p { margin: 0 0 6px; }
+.search-book-card .primary-button { margin-top: 6px; }

@@ -1,6 +1,6 @@
 // Nine Lives Bookshelf app-shell cache: pages/assets work offline, API and book
 // search always go to the network so the library is never stale.
-const CACHE_NAME = "nlb-shell-v16";
+const CACHE_NAME = "nlb-shell-v17";
 const SHELL = [
   "./index.html",
   "./search.html",

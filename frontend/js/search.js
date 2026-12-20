@@ -81,8 +81,11 @@ function rankSearchResults(docs, query, language = "") {
     else if (q && title.startsWith(q)) score += 60;
     else if (q && title.includes(q)) score += 40;
     for (const token of qTokens) {
-      if (title.split(" ").includes(token)) score += 8;
-      if (author.split(" ").includes(token)) score += 6;
+      if (title.split(" ").some((w) => w.startsWith(token) && w !== token)) {
+        score += 18;
+      }
+      if (title.split(" ").includes(token)) score += 25;
+      if (author.split(" ").includes(token)) score += 15;
     }
     if (language) {
       const langs = doc.language || [];
@@ -93,8 +96,8 @@ function rankSearchResults(docs, query, language = "") {
       if (langs[0] === language) score += 20;
     }
     // Popularity: people usually search for the well-known book.
-    score += Math.log10(1 + (doc.want_to_read_count || 0)) * 12;
-    score += Math.log10(1 + (doc.ratings_count || 0)) * 8;
+    score += Math.log10(1 + (doc.want_to_read_count || 0)) * 6;
+    score += Math.log10(1 + (doc.ratings_count || 0)) * 4;
     score += Math.min(doc.edition_count || 0, 50) * 0.4;
     if (doc.cover_i) score += 5;
     if (doc.isbn?.length) score += 5;
