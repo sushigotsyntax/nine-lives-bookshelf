@@ -1665,3 +1665,18 @@ input:focus, textarea:focus, select:focus {
 .empty-state .pixel-icon-lg { display: block; margin: 0 auto 10px; }
 .page-footer .pixel-icon-sm { margin: 0 4px; }
 @media (prefers-reduced-motion: reduce) { .pixel-bob { animation: none; } }
+
+.install-hint {
+  position: fixed; left: 14px; right: 14px;
+  bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 90;
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border: 1.5px solid var(--ink); border-radius: 16px;
+  background: var(--butter); color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink); font-size: .92rem;
+  animation: page-in .45s var(--ease) backwards;
+}
+.install-hint button {
+  margin-left: auto; border: 0; background: transparent;
+  font-size: 1rem; color: var(--ink); cursor: pointer; padding: 4px;
+}
+@media (min-width: 761px) { .install-hint { left: auto; max-width: 380px; } }

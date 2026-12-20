@@ -30,3 +30,23 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+// iOS Safari never offers install; show a one-time hint instead.
+(function () {
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone =
+    window.navigator.standalone === true ||
+    window.matchMedia("(display-mode: standalone)").matches;
+  if (!isIos || standalone || localStorage.getItem("nlb-install-hint")) return;
+  const hint = document.createElement("div");
+  hint.className = "install-hint";
+  hint.innerHTML =
+    '<img class="pixel-icon-sm" src="./assets/pixel/pixel-lily.png" alt="" />' +
+    "<span>Install Nine Lives: tap <strong>Share</strong> then " +
+    "<strong>Add to Home Screen</strong> 🐾</span>" +
+    '<button type="button" aria-label="Dismiss install hint">✕</button>';
+  hint.querySelector("button").addEventListener("click", () => {
+    localStorage.setItem("nlb-install-hint", "dismissed");
+    hint.remove();
+  });
+  document.body.appendChild(hint);
+})();
