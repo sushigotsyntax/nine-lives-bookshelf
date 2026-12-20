@@ -61,7 +61,7 @@ async function loadLibrary() {
 
   try {
     container.innerHTML = `
-      <div class="empty-state">
+      <div class="empty-state"><img class="pixel-icon-lg pixel-bob" src="./assets/pixel/pixel-paw.png" alt="" />
         <span class="empty-flower">✿</span>
         <h3>Opening your bookshelf…</h3>
         <p>Gathering your little collection.</p>
@@ -75,7 +75,7 @@ async function loadLibrary() {
 
     if (!entries.length) {
       container.innerHTML = `
-        <div class="empty-state">
+        <div class="empty-state"><img class="pixel-icon-lg pixel-bob" src="./assets/pixel/pixel-paw.png" alt="" />
           <span class="empty-flower">✿</span>
           <h3>Your shelf is empty — for now ♡</h3>
           <p>Add a book you own and it will live here, so you never buy it twice.</p>
@@ -152,7 +152,7 @@ async function loadLibrary() {
     if (countElement) countElement.textContent = "—";
 
     container.innerHTML = `
-      <div class="empty-state">
+      <div class="empty-state"><img class="pixel-icon-lg pixel-bob" src="./assets/pixel/pixel-paw.png" alt="" />
         <h3>Couldn't open your bookshelf</h3>
         <p>Please check that the Nine Lives Bookshelf backend is running.</p>
         <button class="primary-button" id="retry-library" type="button">
@@ -209,7 +209,7 @@ document.addEventListener("DOMContentLoaded", loadLibrary);
       if (count) count.textContent = (window.__shelfEntries || []).length;
       if (!entries.length) {
         container.innerHTML = `
-          <div class="empty-state">
+          <div class="empty-state"><img class="pixel-icon-lg pixel-bob" src="./assets/pixel/pixel-paw.png" alt="" />
             <span class="empty-flower">✿</span>
             <h3>${(window.__shelfEntries || []).length ? "Nothing on your shelf matches" : "Your shelf is empty — for now ♡"}</h3>
             <p>${(window.__shelfEntries || []).length ? "Try another title or author." : "Add a book you own and it will live here."}</p>

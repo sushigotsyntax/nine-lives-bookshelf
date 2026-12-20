@@ -1637,3 +1637,31 @@ input:focus, textarea:focus, select:focus {
   font-size: 1.3rem; color: var(--paper);
 }
 .brand-tagline { font-family: var(--hand); font-size: 1.08rem; color: var(--lav); }
+
+/* ===== Pixel accents (portfolio crossover) ===== */
+.pixel-icon {
+  image-rendering: pixelated;
+  width: 28px; height: 28px; vertical-align: -6px;
+}
+.pixel-icon-sm { width: 20px; height: 20px; vertical-align: -4px; }
+.pixel-icon-lg { width: 44px; height: 44px; }
+@keyframes pixel-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.pixel-bob { animation: pixel-bob 1.6s steps(2, end) infinite; }
+.topbar { position: relative; }
+.topbar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 8px;
+  background:
+    repeating-conic-gradient(var(--lav) 0% 25%, transparent 0% 50%) 0 0 / 16px 16px;
+  opacity: .55; pointer-events: none;
+}
+.sidebar-pixel-row {
+  display: flex; gap: 10px; align-items: center; justify-content: center;
+  margin-top: 14px;
+}
+.auth-pixel-row { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+.empty-state .pixel-icon-lg { display: block; margin: 0 auto 10px; }
+.page-footer .pixel-icon-sm { margin: 0 4px; }
+@media (prefers-reduced-motion: reduce) { .pixel-bob { animation: none; } }
