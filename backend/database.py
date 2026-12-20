@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
@@ -6,12 +7,28 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+BASE_DIR = Path(__file__).resolve().parent.parent
 
-if not DATABASE_URL:
-    raise RuntimeError("DATABASE_URL is missing. Check your .env file.")
+# Local development works out of the box with SQLite. Set DATABASE_URL
+# (see .env.example / .env.docker.example) to use PostgreSQL, which is
+# what Docker Compose and any real deployment should run.
+DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{BASE_DIR / 'paperbloom.db'}"
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+# Hosting platforms often hand out postgres:// or postgresql:// URLs,
+# which SQLAlchemy maps to the psycopg2 driver. Paperbloom ships psycopg
+# (v3), so normalise those URLs instead of crashing on a missing driver.
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL.removeprefix("postgres://")
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL.removeprefix("postgresql://")
+
+connect_args = (
+    {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
+)
+
+engine = create_engine(
+    DATABASE_URL, pool_pre_ping=True, connect_args=connect_args
+)
 
 SessionLocal = sessionmaker(
     bind=engine,

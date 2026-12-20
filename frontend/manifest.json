@@ -1,0 +1,18 @@
+{
+  "name": "Paperbloom",
+  "short_name": "Paperbloom",
+  "description": "Your personal physical book library.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171827",
+  "theme_color": "#171827",
+  "icons": [
+    {
+      "src": "./assets/paperbloom-kitty.png",
+      "sizes": "600x600",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,8 +1,12 @@
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {
+      // Offline support is a bonus; the app works without it.
+    });
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-  // Load the dashboard library section only when it exists.
-  if (document.getElementById("recent-books")) {
-    loadLibrary();
-  }
 
   // Highlight the navigation link for the current HTML page.
   const currentPage = window.location.pathname

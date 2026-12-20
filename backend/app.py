@@ -113,6 +113,7 @@ def add_book(
     )
 
     if existing_entry is not None:
+        db.rollback()
         raise HTTPException(
             status_code=409,
             detail="This book is already in your library.",
@@ -203,6 +204,20 @@ def update_profile(
     db.refresh(profile)
 
     return profile
+
+@app.get("/manifest.json", include_in_schema=False)
+def serve_manifest():
+    return FileResponse(
+        FRONTEND_DIR / "manifest.json", media_type="application/manifest+json"
+    )
+
+
+@app.get("/service-worker.js", include_in_schema=False)
+def serve_service_worker():
+    return FileResponse(
+        FRONTEND_DIR / "service-worker.js", media_type="text/javascript"
+    )
+
 
 @app.get("/", include_in_schema=False)
 def serve_frontend():

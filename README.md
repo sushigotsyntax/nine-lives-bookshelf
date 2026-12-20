@@ -4,7 +4,7 @@ A personal digital library for discovering books and keeping your collection org
 
 ✨ Features
 
-Book Search: Search for books using the Google Books API.
+Book Search: Search for books using the Open Library API.
 
 Personal Library: Add books to your library with their titles, authors, and cover images.
 
@@ -44,7 +44,7 @@ Docker, Docker Compose
 
 Book Search
 
-Google Books API
+Open Library API
 
 📁 Project Structure
 
@@ -75,45 +75,43 @@ The structure above is a high-level overview; individual files may vary as the p
 
 🚀 Local Development
 
-Prerequisites
+Option A — no setup (SQLite fallback)
 
-Docker Desktop with WSL integration
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+uvicorn backend.app:app --reload --port 8000
+```
 
-Ubuntu on WSL
+With no `.env`, Paperbloom uses a local `paperbloom.db` SQLite file.
+Open http://localhost:8000 — the backend serves the frontend, so there
+is no separate frontend server to run.
 
-Git
+Option B — Docker Compose (PostgreSQL)
 
-Run the application
-
-From the project root:
-
+```bash
+cp .env.docker.example .env.docker   # then edit the password
 docker compose up -d --build
-
-Check the running services:
-
 docker compose ps
+```
 
-Access the application
-
-Frontend: http://localhost:5500
-
+Frontend + API: http://localhost:8000
 API health check: http://localhost:8000/api/health
-
 API documentation: http://localhost:8000/docs
 
-The frontend development server must be running separately if it is not configured in Docker Compose.
+Stop with `docker compose stop`; start again with `docker compose start`.
 
-Stop the application
+Tests
 
-docker compose stop
-
-To start the stopped services again:
-
-docker compose start
+```bash
+pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+pytest
+```
 
 🔐 Environment Configuration
 
-Configure local environment variables in .env and use the appropriate environment file for Docker Compose.
+Copy `.env.example` to `.env` for local PostgreSQL, or `.env.docker.example` to `.env.docker` for Docker Compose. `DATABASE_URL` accepts `postgresql+psycopg://…` (plain `postgres://` / `postgresql://` URLs from hosting platforms are normalised automatically).
 
 Never commit passwords, database credentials, or API secrets.
 

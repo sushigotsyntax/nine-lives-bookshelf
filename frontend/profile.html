@@ -287,39 +287,83 @@
     </nav>
   </div>
 
+  <script src="./js/api.js"></script>
+  <script src="./js/app.js"></script>
   <script>
     const editButton = document.getElementById("edit-profile-button");
     const profileForm = document.getElementById("profile-form");
     const profileName = document.getElementById("profile-name");
     const profileBio = document.getElementById("profile-bio");
     const profileQuote = document.getElementById("profile-quote");
+    const profileMessage = document.getElementById("profile-form-message");
+
+    const DEFAULT_BIO =
+      "A little space for the books you love and the stories you have yet to discover.";
+
+    function renderProfile(profile) {
+      profileName.textContent = profile.display_name || "Your reading nook";
+      profileBio.textContent = profile.bio || DEFAULT_BIO;
+      profileQuote.textContent = `\u201c${profile.reading_quote || "Just one more chapter."}\u201d`;
+    }
+
+    async function loadProfile() {
+      try {
+        renderProfile(await apiRequest("/profile"));
+      } catch (error) {
+        console.error("Could not load profile:", error);
+      }
+      try {
+        const entries = await getLibrary();
+        document.getElementById("stat-collected").textContent = entries.length;
+      } catch (error) {
+        console.error("Could not load library count:", error);
+      }
+    }
 
     editButton.addEventListener("click", () => {
       const opening = profileForm.hidden;
       profileForm.hidden = !opening;
-      editButton.textContent = opening ? "Close editor ×" : "Edit profile ✎";
+      editButton.textContent = opening ? "Close editor \u00d7" : "Edit profile \u270e";
 
       if (opening) {
         document.getElementById("edit-name").value =
           profileName.textContent === "Your reading nook" ? "" : profileName.textContent;
-        document.getElementById("edit-bio").value = profileBio.textContent;
+        document.getElementById("edit-bio").value =
+          profileBio.textContent === DEFAULT_BIO ? "" : profileBio.textContent;
         document.getElementById("edit-quote").value =
-          profileQuote.textContent.replace(/^“|”$/g, "");
+          profileQuote.textContent.replace(/^\u201c|\u201d$/g, "");
       }
     });
 
-    profileForm.addEventListener("submit", (event) => {
+    profileForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const name = document.getElementById("edit-name").value.trim();
-      const bio = document.getElementById("edit-bio").value.trim();
-      const quote = document.getElementById("edit-quote").value.trim();
+      const saveButton = profileForm.querySelector("[type=submit]");
+      if (saveButton) saveButton.disabled = true;
+      profileMessage.textContent = "Saving\u2026";
 
-      profileName.textContent = name || "Your reading nook";
-      profileBio.textContent = bio || "A little space for the books you love and the stories you have yet to discover.";
-      profileQuote.textContent = quote ? `“${quote}”` : "“Just one more chapter.”";
-      document.getElementById("profile-form-message").textContent =
-        "Preview updated! Saving your profile permanently is our next step.";
+      try {
+        const profile = await apiRequest("/profile", {
+          method: "PUT",
+          body: JSON.stringify({
+            display_name:
+              document.getElementById("edit-name").value.trim() || "Your reading nook",
+            bio: document.getElementById("edit-bio").value.trim() || null,
+            reading_quote:
+              document.getElementById("edit-quote").value.trim() || null,
+          }),
+        });
+        renderProfile(profile);
+        profileMessage.textContent = "Saved to your reading nook \u2661";
+      } catch (error) {
+        console.error("Could not save profile:", error);
+        profileMessage.textContent =
+          "Couldn't save just now \u2014 check the backend is running and try again.";
+      } finally {
+        if (saveButton) saveButton.disabled = false;
+      }
     });
+
+    loadProfile();
   </script>
 </body>
 </html>

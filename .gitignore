@@ -15,6 +15,11 @@ __pycache__/
 # Environment variables / secrets
 .env
 .env.*
+!.env.example
+!.env.docker.example
+
+# Local development database
+*.db
 
 # Test / coverage files
 .pytest_cache/

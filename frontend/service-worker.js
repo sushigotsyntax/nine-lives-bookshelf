@@ -1,0 +1,49 @@
+// Paperbloom app-shell cache: pages/assets work offline, API and book
+// search always go to the network so the library is never stale.
+const CACHE_NAME = "paperbloom-shell-v1";
+const SHELL = [
+  "./index.html",
+  "./search.html",
+  "./library.html",
+  "./profile.html",
+  "./css/style.css",
+  "./js/api.js",
+  "./js/app.js",
+  "./js/library.js",
+  "./js/search.js",
+  "./manifest.json",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== "GET" || url.pathname.startsWith("/api/")) {
+    return; // network only
+  }
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        return response;
+      })
+      .catch(() => caches.match(event.request))
+  );
+});

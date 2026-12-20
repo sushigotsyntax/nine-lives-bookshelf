@@ -1,14 +1,18 @@
-from sqlalchemy import BigInteger, DateTime, ForeignKey, String, Text, func
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.database import Base
+
+# PostgreSQL gets BIGINT; SQLite only autoincrements plain INTEGER
+# primary keys, so local development needs the variant or inserts fail.
+IdType = BigInteger().with_variant(Integer, "sqlite")
 
 
 class Book(Base):
     __tablename__ = "books"
 
     id: Mapped[int] = mapped_column(
-        BigInteger, primary_key=True
+        IdType, primary_key=True
     )
     isbn: Mapped[str | None] = mapped_column(String(20), nullable=True)
     title: Mapped[str] = mapped_column(String(500), nullable=False)
@@ -31,10 +35,10 @@ class LibraryEntry(Base):
     __tablename__ = "library_entries"
 
     id: Mapped[int] = mapped_column(
-        BigInteger, primary_key=True
+        IdType, primary_key=True
     )
     book_id: Mapped[int] = mapped_column(
-        BigInteger,
+        IdType,
         ForeignKey("books.id", ondelete="CASCADE"),
         unique=True,
         nullable=False,
@@ -51,7 +55,7 @@ class UserProfile(Base):
     __tablename__ = "user_profiles"
 
     id: Mapped[int] = mapped_column(
-        BigInteger, primary_key=True
+        IdType, primary_key=True
     )
     display_name: Mapped[str] = mapped_column(
         String(80), nullable=False, default="Your reading nook"

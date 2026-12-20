@@ -1,0 +1,41 @@
+def test_library_starts_empty(client):
+    response = client.get("/api/library")
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_add_list_and_remove_book(client):
+    created = client.post(
+        "/api/library", json={"title": "Piranesi", "author": "Susanna Clarke"}
+    )
+    assert created.status_code == 201
+    entry_id = created.json()["id"]
+
+    entries = client.get("/api/library").json()
+    assert [e["book"]["title"] for e in entries] == ["Piranesi"]
+
+    assert client.delete(f"/api/library/{entry_id}").status_code == 204
+    assert client.get("/api/library").json() == []
+    assert client.delete(f"/api/library/{entry_id}").status_code == 404
+
+
+def test_profile_round_trip(client):
+    profile = client.get("/api/profile")
+    assert profile.status_code == 200
+    assert profile.json()["display_name"] == "Your reading nook"
+
+    updated = client.put(
+        "/api/profile",
+        json={"display_name": "Sushi's shelf", "bio": "  ", "reading_quote": "One more chapter."},
+    )
+    assert updated.status_code == 200
+    assert updated.json()["display_name"] == "Sushi's shelf"
+    assert updated.json()["bio"] is None
+
+    assert client.get("/api/profile").json()["display_name"] == "Sushi's shelf"
+
+
+def test_frontend_and_pwa_files_are_served(client):
+    for path in ["/", "/search.html", "/library.html", "/profile.html",
+                 "/manifest.json", "/service-worker.js"]:
+        assert client.get(path).status_code == 200, path
