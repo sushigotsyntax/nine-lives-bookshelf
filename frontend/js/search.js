@@ -23,19 +23,26 @@ if (searchLanguage) {
 }
 
 // Search Open Library instead of Google Books.
+const _searchCache = new Map();
+let _searchAbort = null;
+
 async function searchOpenLibrary(query) {
+  const language = searchLanguage?.value || "";
+  const cacheKey = language + "|" + query.toLowerCase().trim();
+  if (_searchCache.has(cacheKey)) return _searchCache.get(cacheKey);
+  _searchAbort?.abort();
+  _searchAbort = new AbortController();
   const url = new URL("https://openlibrary.org/search.json");
 
   url.searchParams.set("q", query);
-  const language = searchLanguage?.value || "";
   if (language) url.searchParams.set("language", language);
   url.searchParams.set(
     "fields",
-    "title,author_name,isbn,cover_i,publisher,language"
+    "title,author_name,isbn,cover_i,publisher,language,edition_count,ratings_count,want_to_read_count"
   );
   url.searchParams.set("limit", "40");
 
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: _searchAbort.signal });
 
   if (!response.ok) {
     throw new Error(
@@ -44,7 +51,9 @@ async function searchOpenLibrary(query) {
   }
 
   const data = await response.json();
-  return rankSearchResults(data.docs ?? [], query, language);
+  const ranked = rankSearchResults(data.docs ?? [], query, language);
+  _searchCache.set(cacheKey, ranked);
+  return ranked;
 }
 
 const JUNK_TITLE = /\b(summary|summaries|workbook|journal|study guide|companion|analysis of|sparknotes|cliffsnotes|gradesaver|quicklet|book club|discussion guide|coloring|planner)\b/i;
@@ -83,6 +92,10 @@ function rankSearchResults(docs, query, language = "") {
       score += Math.round(60 / Math.max(langs.length, 1));
       if (langs[0] === language) score += 20;
     }
+    // Popularity: people usually search for the well-known book.
+    score += Math.log10(1 + (doc.want_to_read_count || 0)) * 12;
+    score += Math.log10(1 + (doc.ratings_count || 0)) * 8;
+    score += Math.min(doc.edition_count || 0, 50) * 0.4;
     if (doc.cover_i) score += 5;
     if (doc.isbn?.length) score += 5;
     if (JUNK_TITLE.test(doc.title || "")) score -= 80;
@@ -150,13 +163,16 @@ function getBookDetails(item) {
   };
 }
 
+let _ownedCache = null;
 async function getOwnedIsbns() {
+  if (_ownedCache) return _ownedCache;
   try {
     const entries = await getLibrary();
-    return new Set(
+    _ownedCache = new Set(
       entries.map((entry) => (entry.book?.isbn || "").replace(/[^0-9Xx]/g, ""))
         .filter(Boolean)
     );
+    return _ownedCache;
   } catch {
     return new Set(); // ownership check is a nicety, never block search
   }
@@ -262,9 +278,14 @@ async function performSearch(query) {
   `;
 
   try {
-    const items = await searchOpenLibrary(query);
+    // Shelf check runs alongside the search, not after it.
+    const [items] = await Promise.all([
+      searchOpenLibrary(query),
+      getOwnedIsbns(),
+    ]);
     await renderSearchResults(items);
   } catch (error) {
+    if (error.name === "AbortError") return; // newer search took over
     console.error(error);
     searchResults.innerHTML = `
       <div class="empty-state">
@@ -285,6 +306,13 @@ if (searchForm && searchInput && searchResults) {
     event.preventDefault();
     const query = searchInput.value.trim();
     if (query) performSearch(query);
+  });
+  let _typeTimer;
+  searchInput.addEventListener("input", () => {
+    clearTimeout(_typeTimer);
+    const query = searchInput.value.trim();
+    if (query.length < 3) return;
+    _typeTimer = setTimeout(() => performSearch(query), 450);
   });
 }
 
