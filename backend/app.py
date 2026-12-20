@@ -144,7 +144,7 @@ async def security_and_cache_headers(request: Request, call_next):
     # Static assets: cache hard; the service worker versions the shell.
     if request.url.path.startswith(("/css/", "/js/", "/assets/")):
         response.headers.setdefault(
-            "Cache-Control", "public, max-age=86400, stale-while-revalidate=604800"
+            "Cache-Control", "public, max-age=0, must-revalidate"
         )
     elif request.url.path.startswith("/api/"):
         response.headers.setdefault("Cache-Control", "no-store")

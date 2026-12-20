@@ -148,7 +148,7 @@ def test_security_headers_and_api_no_store(anon_client):
     assert health.headers["cache-control"] == "no-store"
     assert health.json()["database"] in ("sqlite", "postgresql")
     css = anon_client.get("/css/style.css")
-    assert "max-age=86400" in css.headers["cache-control"]
+    assert "must-revalidate" in css.headers["cache-control"]
 
 
 def test_input_validation_limits(client):
