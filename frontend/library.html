@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#171727">
-  <title>My Library — Paperbloom</title>
+  <title>My Bookshelf — Paperbloom</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="./css/style.css">
@@ -41,12 +41,12 @@
 
     <a class="nav-link" href="./search.html">
       <span class="nav-icon" aria-hidden="true">⌕</span>
-      <span>Find a book</span>
+      <span>Add to shelf</span>
     </a>
 
     <a class="nav-link active" href="./library.html" aria-current="page">
       <span class="nav-icon" aria-hidden="true">▤</span>
-      <span>My library</span>
+      <span>My bookshelf</span>
     </a>
 
     <a class="nav-link" href="./profile.html">
@@ -69,19 +69,19 @@
     <main class="main-content">
       <header class="topbar">
         <div>
-          <p class="eyebrow">YOUR PERSONAL BOOK NOOK</p>
-          <h3>A quiet corner of your own.</h3>
+          <p class="eyebrow">YOUR DIGITAL BOOKSHELF</p>
+          <h3>Every book you own, in your pocket.</h3>
         </div>
 
         <a href="./search.html" class="primary-button">
-          + Find books
+          + Add a book
         </a>
       </header>
 
       <section class="page-content">
-        <p class="eyebrow">YOUR LITTLE COLLECTION</p>
-        <h1>My library ♡</h1>
-        <p>All the books you've gathered, in one cozy place.</p>
+        <p class="eyebrow">BOOKS YOU OWN</p>
+        <h1>My bookshelf ♡</h1>
+        <p>These are yours — the physical books on your shelves at home, remembered here.</p>
 
         <div class="library-summary">
           <span>Books on your shelf</span>
@@ -111,7 +111,7 @@
     <div class="delete-modal-flower">✿</div>
 
     <h2 id="delete-modal-title">A little shelf change?</h2>
-    <p>Are you sure you want to remove this book from your library?</p>
+    <p>Remove this book from your digital shelf? (The real one stays wherever it is.)</p>
     <p class="delete-modal-note">You can always add it back later ♡</p>
 
     <div class="delete-modal-actions">
@@ -124,5 +124,6 @@
   <script src="./js/api.js"></script>
   <script src="./js/library.js"></script>
   <script src="./js/app.js"></script>
+  <script src="./js/auth.js"></script>
 </body>
 </html>

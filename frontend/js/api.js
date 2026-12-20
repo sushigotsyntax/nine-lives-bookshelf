@@ -13,6 +13,10 @@ async function apiRequest(endpoint, options = {}) {
   });
 
   if (!response.ok) {
+    if (response.status === 401 && !window.location.pathname.endsWith("login.html")
+        && !endpoint.startsWith("/auth/")) {
+      window.location.replace("./login.html");
+    }
     let message = `Request failed (${response.status})`;
 
     try {

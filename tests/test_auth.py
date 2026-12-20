@@ -1,0 +1,61 @@
+def register(client, email="a@example.com", password="password123", name="A"):
+    return client.post("/api/auth/register", json={
+        "email": email, "password": password, "display_name": name})
+
+
+def test_library_and_profile_require_login(anon_client):
+    assert anon_client.get("/api/library").status_code == 401
+    assert anon_client.get("/api/profile").status_code == 401
+    assert anon_client.post("/api/library", json={"title": "Dune"}).status_code == 401
+    assert anon_client.get("/api/auth/me").status_code == 401
+
+
+def test_register_login_logout_round_trip(anon_client):
+    assert register(anon_client).status_code == 201
+    me = anon_client.get("/api/auth/me")
+    assert me.status_code == 200
+    assert me.json()["email"] == "a@example.com"
+
+    assert anon_client.post("/api/auth/logout").status_code == 204
+    assert anon_client.get("/api/auth/me").status_code == 401
+
+    bad = anon_client.post("/api/auth/login", json={
+        "email": "a@example.com", "password": "wrong password"})
+    assert bad.status_code == 401
+
+    good = anon_client.post("/api/auth/login", json={
+        "email": "A@Example.com", "password": "password123"})
+    assert good.status_code == 200
+    assert anon_client.get("/api/auth/me").status_code == 200
+
+
+def test_register_validation(anon_client):
+    assert register(anon_client, email="not-an-email").status_code == 422
+    assert register(anon_client, password="short").status_code == 422
+    assert register(anon_client).status_code == 201
+    assert register(anon_client).status_code == 409  # duplicate email
+
+
+def test_users_have_separate_libraries_and_profiles(anon_client):
+    from fastapi.testclient import TestClient
+    from backend.app import app
+
+    register(anon_client, email="one@example.com", name="One")
+    anon_client.post("/api/library", json={"title": "Dune", "isbn": "9780441172719"})
+    anon_client.put("/api/profile", json={"display_name": "One's nook"})
+
+    with TestClient(app) as other:
+        register(other, email="two@example.com", name="Two")
+        # Same book, different user: allowed, and shelves stay separate.
+        assert other.post("/api/library", json={
+            "title": "Dune", "isbn": "9780441172719"}).status_code == 201
+        assert len(other.get("/api/library").json()) == 1
+        assert other.get("/api/profile").json()["display_name"] == "Two"
+
+    assert len(anon_client.get("/api/library").json()) == 1
+    assert anon_client.get("/api/profile").json()["display_name"] == "One's nook"
+
+
+def test_login_page_is_served(anon_client):
+    assert anon_client.get("/login.html").status_code == 200
+    assert anon_client.get("/js/auth.js").status_code == 200

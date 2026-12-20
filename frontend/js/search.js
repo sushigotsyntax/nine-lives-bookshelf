@@ -138,7 +138,7 @@ async function renderSearchResults(items) {
             data-add-book="${index}"
             ${owned ? "disabled" : ""}
           >
-            ${owned ? "Already on your shelf ♡" : "Add to my library"}
+            ${owned ? "Already on your shelf ♡" : "Add to my shelf"}
           </button>
         </div>
       </article>
@@ -162,10 +162,10 @@ async function renderSearchResults(items) {
         }
       } catch (error) {
         button.disabled = false;
-        button.textContent = "Add to my library";
+        button.textContent = "Add to my shelf";
 
         const message = error.message || "Couldn't add this book.";
-        const isDuplicate = /already in your library/i.test(message);
+        const isDuplicate = /already on your shelf/i.test(message);
 
         showSearchMessage(
           isDuplicate

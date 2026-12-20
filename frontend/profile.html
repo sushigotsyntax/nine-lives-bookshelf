@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#171827" />
-  <meta name="description" content="Your personal reading space in Paperbloom." />
+  <meta name="description" content="Your Paperbloom bookshelf profile." />
   <title>Paperbloom — My Space</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
@@ -170,8 +170,8 @@
       <p class="nav-label">YOUR SPACE</p>
       <nav class="side-nav" aria-label="Main navigation">
         <a class="nav-link" href="./index.html"><span class="nav-icon">⌂</span><span>Home</span></a>
-        <a class="nav-link" href="./search.html"><span class="nav-icon">⌕</span><span>Find a book</span></a>
-        <a class="nav-link" href="./library.html"><span class="nav-icon">▤</span><span>My library</span></a>
+        <a class="nav-link" href="./search.html"><span class="nav-icon">⌕</span><span>Add to shelf</span></a>
+        <a class="nav-link" href="./library.html"><span class="nav-icon">▤</span><span>My bookshelf</span></a>
         <a class="nav-link active" href="./profile.html" aria-current="page"><span class="nav-icon">♡</span><span>My space</span></a>
       </nav>
 
@@ -186,11 +186,11 @@
     <main class="main-content">
       <header class="topbar">
         <div>
-          <p class="eyebrow">YOUR LITTLE CORNER</p>
-          <p class="topbar-title">A space that's all yours.</p>
+          <p class="eyebrow">YOUR BOOKSHELF</p>
+          <p class="topbar-title">Your shelf, your books, your rules.</p>
         </div>
         <a class="topbar-action" href="./search.html">
-          <span aria-hidden="true">＋</span><span class="action-label">Find a book</span>
+          <span aria-hidden="true">＋</span><span class="action-label">Add to shelf</span>
         </a>
       </header>
 
@@ -198,62 +198,54 @@
         <section class="profile-hero">
           <div class="profile-avatar" aria-hidden="true">♡</div>
           <div>
-            <p class="eyebrow">WELCOME TO YOUR NOOK</p>
-            <h1 id="profile-name">Your reading nook</h1>
-            <p class="profile-bio" id="profile-bio">A little space for the books you love and the stories you have yet to discover.</p>
-            <blockquote class="profile-quote" id="profile-quote">“Just one more chapter.”</blockquote>
+            <p class="eyebrow">WELCOME TO YOUR SHELF</p>
+            <h1 id="profile-name">My bookshelf</h1>
+            <p class="profile-bio" id="profile-bio">A digital shelf for the physical books I own.</p>
+            <blockquote class="profile-quote" id="profile-quote">“Every book here is mine.”</blockquote>
           </div>
           <button class="profile-edit" id="edit-profile-button" type="button">Edit profile ✎</button>
         </section>
 
-        <section class="stats-grid profile-stats" aria-label="Reading statistics">
+        <section class="stats-grid profile-stats" aria-label="Bookshelf statistics">
           <article class="stat-card">
             <span class="stat-icon">▤</span>
-            <div><p class="stat-label">Books collected</p><p class="stat-value" id="stat-collected">—</p></div>
+            <div><p class="stat-label">Books on shelf</p><p class="stat-value" id="stat-collected">—</p></div>
           </article>
           <article class="stat-card">
             <span class="stat-icon flower-icon">♡</span>
-            <div><p class="stat-label">Favourites</p><p class="stat-value" id="stat-favourites">—</p></div>
+            <div><p class="stat-label">Authors on shelf</p><p class="stat-value" id="stat-authors">—</p></div>
           </article>
           <article class="stat-card">
             <span class="stat-icon">☾</span>
-            <div><p class="stat-label">Currently reading</p><p class="stat-value" id="stat-reading">—</p></div>
+            <div><p class="stat-label">Publishers</p><p class="stat-value" id="stat-publishers">—</p></div>
           </article>
           <article class="stat-card">
             <span class="stat-icon flower-icon">✿</span>
-            <div><p class="stat-label">Wishlist</p><p class="stat-value" id="stat-wishlist">—</p></div>
+            <div><p class="stat-label">Latest addition</p><p class="stat-value" id="stat-latest">—</p></div>
           </article>
         </section>
 
         <section class="profile-panels">
           <article class="profile-panel">
-            <h2>Favourite books ♡</h2>
-            <p class="panel-caption">The stories that stay with you.</p>
-            <div class="profile-placeholder">
+            <h2>Recently shelved ♡</h2>
+            <p class="panel-caption">The newest books on your digital shelf.</p>
+            <div id="recently-shelved" class="profile-placeholder">
               <span>✿</span>
-              <p>Your favourite books will bloom here.<br />We’ll connect this to your library soon.</p>
+              <p>Books you add will appear here.</p>
             </div>
           </article>
           <article class="profile-panel">
-            <h2>Currently reading ☾</h2>
-            <p class="panel-caption">The story beside your pillow right now.</p>
-            <div class="profile-placeholder">
-              <span>☾</span>
-              <p>Your current reads will live here.<br />One chapter at a time.</p>
-            </div>
-          </article>
-          <article class="profile-panel">
-            <h2>Wishlist ✧</h2>
-            <p class="panel-caption">Books waiting for their turn on your shelf.</p>
-            <div class="profile-placeholder">
+            <h2>Authors on your shelf ✎</h2>
+            <p class="panel-caption">Whose books you actually own.</p>
+            <div id="shelf-authors" class="profile-placeholder">
               <span>♡</span>
-              <p>Your future reads will gather here.<br />A little list of possibilities.</p>
+              <p>Add books and your authors will gather here.</p>
             </div>
           </article>
           <article class="profile-panel">
-            <h2>A note to yourself ✿</h2>
-            <p class="panel-caption">Make this little corner feel like you.</p>
-            <p class="profile-note">Your profile details will be editable here and saved to your Paperbloom database in the next step.</p>
+            <h2>About your shelf ✿</h2>
+            <p class="panel-caption">Name your shelf and make it yours.</p>
+            <p class="profile-note">These details are saved to your account.</p>
             <form class="profile-form" id="profile-form" hidden>
               <label>
                 Display name
@@ -261,13 +253,13 @@
               </label>
               <label>
                 A little about you
-                <textarea id="edit-bio" name="bio" maxlength="500" placeholder="What do you love reading?"></textarea>
+                <textarea id="edit-bio" name="bio" maxlength="500" placeholder="A line about your collection…"></textarea>
               </label>
               <label>
-                Your reading quote
-                <input id="edit-quote" name="reading_quote" maxlength="200" placeholder="Just one more chapter..." />
+                Shelf motto
+                <input id="edit-quote" name="reading_quote" maxlength="200" placeholder="Every book here is mine." />
               </label>
-              <button type="submit">Preview changes</button>
+              <button type="submit">Save changes</button>
               <p class="profile-note" id="profile-form-message" aria-live="polite"></p>
             </form>
           </article>
@@ -283,13 +275,14 @@
     <nav class="mobile-nav" aria-label="Mobile navigation">
       <a class="mobile-nav-link" href="./index.html"><span>⌂</span><small>Home</small></a>
       <a class="mobile-nav-link" href="./search.html"><span>⌕</span><small>Find</small></a>
-      <a class="mobile-nav-link" href="./library.html"><span>▤</span><small>Library</small></a>
+      <a class="mobile-nav-link" href="./library.html"><span>▤</span><small>Shelf</small></a>
       <a class="mobile-nav-link active" href="./profile.html" aria-current="page"><span>♡</span><small>My space</small></a>
     </nav>
   </div>
 
   <script src="./js/api.js"></script>
   <script src="./js/app.js"></script>
+  <script src="./js/auth.js"></script>
   <script>
     const editButton = document.getElementById("edit-profile-button");
     const profileForm = document.getElementById("profile-form");
@@ -299,12 +292,12 @@
     const profileMessage = document.getElementById("profile-form-message");
 
     const DEFAULT_BIO =
-      "A little space for the books you love and the stories you have yet to discover.";
+      "A digital shelf for the physical books I own.";
 
     function renderProfile(profile) {
-      profileName.textContent = profile.display_name || "Your reading nook";
+      profileName.textContent = profile.display_name || "My bookshelf";
       profileBio.textContent = profile.bio || DEFAULT_BIO;
-      profileQuote.textContent = `\u201c${profile.reading_quote || "Just one more chapter."}\u201d`;
+      profileQuote.textContent = `\u201c${profile.reading_quote || "Every book here is mine."}\u201d`;
     }
 
     async function loadProfile() {
@@ -316,6 +309,26 @@
       try {
         const entries = await getLibrary();
         document.getElementById("stat-collected").textContent = entries.length;
+        const authors = [...new Set(entries.map((e) => e.book?.author).filter(Boolean))];
+        const publishers = [...new Set(entries.map((e) => e.book?.publisher).filter(Boolean))];
+        document.getElementById("stat-authors").textContent = authors.length;
+        document.getElementById("stat-publishers").textContent = publishers.length;
+        document.getElementById("stat-latest").textContent =
+          entries[0]?.book?.title || "—";
+        const recent = document.getElementById("recently-shelved");
+        if (entries.length) {
+          recent.classList.remove("profile-placeholder");
+          recent.innerHTML = entries.slice(0, 5).map((e) =>
+            `<p class="shelf-list-item">▤ ${e.book.title}` +
+            (e.book.author ? ` <span>— ${e.book.author}</span>` : "") + `</p>`
+          ).join("");
+        }
+        const authorBox = document.getElementById("shelf-authors");
+        if (authors.length) {
+          authorBox.classList.remove("profile-placeholder");
+          authorBox.innerHTML = authors.slice(0, 12)
+            .map((a) => `<span class="author-chip">${a}</span>`).join(" ");
+        }
       } catch (error) {
         console.error("Could not load library count:", error);
       }
@@ -328,7 +341,7 @@
 
       if (opening) {
         document.getElementById("edit-name").value =
-          profileName.textContent === "Your reading nook" ? "" : profileName.textContent;
+          profileName.textContent === "My bookshelf" ? "" : profileName.textContent;
         document.getElementById("edit-bio").value =
           profileBio.textContent === DEFAULT_BIO ? "" : profileBio.textContent;
         document.getElementById("edit-quote").value =
@@ -347,14 +360,14 @@
           method: "PUT",
           body: JSON.stringify({
             display_name:
-              document.getElementById("edit-name").value.trim() || "Your reading nook",
+              document.getElementById("edit-name").value.trim() || "My bookshelf",
             bio: document.getElementById("edit-bio").value.trim() || null,
             reading_quote:
               document.getElementById("edit-quote").value.trim() || null,
           }),
         });
         renderProfile(profile);
-        profileMessage.textContent = "Saved to your reading nook \u2661";
+        profileMessage.textContent = "Saved to your shelf \u2661";
       } catch (error) {
         console.error("Could not save profile:", error);
         profileMessage.textContent =

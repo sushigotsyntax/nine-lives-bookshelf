@@ -1,16 +1,18 @@
 🌸 Paperbloom
 
-A personal digital library for discovering books and keeping your collection organised.
+A digital bookshelf for the physical books you own — so in a bookstore you always know whether you already have that book.
 
 ✨ Features
 
 Book Search: Search for books using the Open Library API.
 
-Personal Library: Add books to your library with their titles, authors, and cover images.
+Your Bookshelf: Add books you own by scanning the cover, scanning the barcode, or searching; Paperbloom checks your shelf first so you don't buy duplicates.
 
-Library Dashboard: View your saved books in the Paperbloom interface.
+Bookshelf: See every book you own, with covers, in one place. Not a reader, not a reading-status tracker — a shelf.
 
-Persistent Storage: Store book and library data in PostgreSQL.
+Accounts: Each user has their own shelf and profile (login required).
+
+Persistent Storage: Store book and shelf data in PostgreSQL.
 
 Containerised Setup: Run the backend and database using Docker Compose.
 

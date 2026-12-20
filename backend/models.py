@@ -1,4 +1,4 @@
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.database import Base
@@ -6,6 +6,34 @@ from backend.database import Base
 # PostgreSQL gets BIGINT; SQLite only autoincrements plain INTEGER
 # primary keys, so local development needs the variant or inserts fail.
 IdType = BigInteger().with_variant(Integer, "sqlite")
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(IdType, primary_key=True)
+    email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False, index=True)
+    display_name: Mapped[str] = mapped_column(String(80), nullable=False)
+    password_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[object] = mapped_column(
+        DateTime(timezone=True), server_default=func.current_timestamp(), nullable=False
+    )
+
+
+class UserSession(Base):
+    """Server-side session; only the SHA-256 hash of the token is stored."""
+
+    __tablename__ = "user_sessions"
+
+    id: Mapped[int] = mapped_column(IdType, primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        IdType, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    expires_at: Mapped[object] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[object] = mapped_column(
+        DateTime(timezone=True), server_default=func.current_timestamp(), nullable=False
+    )
 
 
 class Book(Base):
@@ -33,14 +61,17 @@ class Book(Base):
 
 class LibraryEntry(Base):
     __tablename__ = "library_entries"
+    __table_args__ = (UniqueConstraint("user_id", "book_id", name="uq_library_user_book"),)
 
     id: Mapped[int] = mapped_column(
         IdType, primary_key=True
     )
+    user_id: Mapped[int | None] = mapped_column(
+        IdType, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True
+    )
     book_id: Mapped[int] = mapped_column(
         IdType,
         ForeignKey("books.id", ondelete="CASCADE"),
-        unique=True,
         nullable=False,
     )
     date_added: Mapped[object] = mapped_column(
@@ -57,8 +88,12 @@ class UserProfile(Base):
     id: Mapped[int] = mapped_column(
         IdType, primary_key=True
     )
+    user_id: Mapped[int | None] = mapped_column(
+        IdType, ForeignKey("users.id", ondelete="CASCADE"),
+        unique=True, nullable=True, index=True,
+    )
     display_name: Mapped[str] = mapped_column(
-        String(80), nullable=False, default="Your reading nook"
+        String(80), nullable=False, default="My bookshelf"
     )
     bio: Mapped[str | None] = mapped_column(
         String(500), nullable=True

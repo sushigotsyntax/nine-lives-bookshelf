@@ -1371,3 +1371,43 @@ svg {
 .auth-logout-button:hover { color: var(--text); border-color: var(--lavender); }
 .cover-preview { width: 100%; max-height: 320px; object-fit: contain; border-radius: 14px; margin: 12px 0; }
 .scanner-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+/* ===== Bookshelf styling: books stand on shelves =====
+   Paperbloom is a digital bookshelf of owned physical books, so the
+   grids read as shelves: a plank under each row, covers with a spine
+   edge and a soft shadow, lifting slightly when touched. */
+.book-grid, .library-grid {
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(100% - 14px),
+      rgba(197, 189, 246, 0.10) calc(100% - 14px),
+      rgba(197, 189, 246, 0.22) calc(100% - 10px),
+      rgba(0, 0, 0, 0.35) calc(100% - 10px),
+      transparent 100%
+    );
+  background-size: 100% 340px;
+  padding-bottom: 18px;
+}
+.book-card {
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.book-card:hover {
+  transform: translateY(-4px);
+}
+.book-cover {
+  position: relative;
+  box-shadow:
+    inset 4px 0 6px rgba(0, 0, 0, 0.35),   /* spine edge */
+    inset -1px 0 2px rgba(255, 255, 255, 0.18),
+    0 10px 18px rgba(0, 0, 0, 0.40);        /* shadow onto the shelf */
+  border-radius: 3px 8px 8px 3px;
+}
+.shelf-list-item { margin: 6px 0; text-align: left; }
+.shelf-list-item span { color: var(--muted); }
+.author-chip {
+  display: inline-block; margin: 3px 2px; padding: 4px 12px;
+  border: 1px solid var(--border-strong); border-radius: 999px;
+  color: var(--lavender-bright); font-size: 0.92em;
+}

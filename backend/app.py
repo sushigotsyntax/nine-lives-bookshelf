@@ -1,28 +1,69 @@
-import os
+import time
+from collections import defaultdict
 from pathlib import Path
+
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi import Depends, FastAPI
-from sqlalchemy import select
+from sqlalchemy import inspect, select, text, update
 from sqlalchemy.orm import Session, joinedload
-from fastapi import HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select
-from backend.models import Book
-from backend.schemas import AddBookRequest
+
+from backend.auth import (
+    SESSION_COOKIE,
+    clear_session_cookie,
+    create_session,
+    delete_session,
+    get_current_user,
+    hash_password,
+    set_session_cookie,
+    verify_password,
+)
 from backend.database import Base, engine, get_db
-from backend.models import LibraryEntry
-from backend.schemas import LibraryEntryResponse
-from backend.models import UserProfile
-from backend.schemas import UserProfileUpdate, UserProfileResponse
+from backend.models import Book, LibraryEntry, User, UserProfile
+from backend.schemas import (
+    AddBookRequest,
+    LibraryEntryResponse,
+    LoginRequest,
+    RegisterRequest,
+    UserProfileResponse,
+    UserProfileUpdate,
+    UserResponse,
+)
 
 
-Base.metadata.create_all(bind=engine)
+def ensure_schema() -> None:
+    """Create tables, then upgrade pre-auth databases in place.
+
+    The deployed database predates users, so library_entries and
+    user_profiles may lack user_id, and library_entries may still have
+    the old single-column unique constraint on book_id (which would stop
+    two users owning the same book).
+    """
+    Base.metadata.create_all(bind=engine)
+    inspector = inspect(engine)
+    with engine.begin() as conn:
+        for table in ("library_entries", "user_profiles"):
+            columns = {c["name"] for c in inspector.get_columns(table)}
+            if "user_id" not in columns:
+                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN user_id BIGINT"))
+        if engine.dialect.name == "postgresql":
+            conn.execute(text(
+                "ALTER TABLE library_entries "
+                "DROP CONSTRAINT IF EXISTS library_entries_book_id_key"
+            ))
+            conn.execute(text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_library_user_book "
+                "ON library_entries (user_id, book_id) WHERE user_id IS NOT NULL"
+            ))
+
+
+ensure_schema()
 
 
 app = FastAPI(
     title="Paperbloom API",
-    description="Your personal physical book library.",
+    description="Your digital bookshelf: every physical book you own, remembered.",
     version="0.1.0",
 )
 
@@ -63,14 +104,84 @@ def health_check():
     return {"status": "healthy", "app": "Paperbloom"}
 
 
+# Simple in-memory login throttle: 10 failures per email+IP per 15 min.
+_login_failures: dict[str, list[float]] = defaultdict(list)
+
+
+def _login_throttled(key: str) -> bool:
+    now = time.time()
+    _login_failures[key] = [t for t in _login_failures[key] if now - t < 900]
+    return len(_login_failures[key]) >= 10
+
+
+@app.post("/api/auth/register", response_model=UserResponse, status_code=201)
+def register(request: RegisterRequest, req: Request, response: Response,
+             db: Session = Depends(get_db)):
+    existing = db.scalar(select(User).where(User.email == request.email))
+    if existing is not None:
+        raise HTTPException(status_code=409,
+                            detail="An account with this email already exists.")
+    first_user = db.scalar(select(User.id).limit(1)) is None
+    user = User(
+        email=request.email,
+        display_name=request.display_name or request.email.split("@")[0],
+        password_hash=hash_password(request.password),
+    )
+    db.add(user)
+    db.flush()
+    if first_user:
+        # Claim the pre-auth demo data for the first account.
+        db.execute(update(LibraryEntry)
+                   .where(LibraryEntry.user_id.is_(None))
+                   .values(user_id=user.id))
+        db.execute(update(UserProfile)
+                   .where(UserProfile.user_id.is_(None))
+                   .values(user_id=user.id))
+    db.commit()
+    db.refresh(user)
+    set_session_cookie(response, req, create_session(db, user))
+    return user
+
+
+@app.post("/api/auth/login", response_model=UserResponse)
+def login(request: LoginRequest, req: Request, response: Response,
+          db: Session = Depends(get_db)):
+    key = f"{request.email}:{req.client.host if req.client else ''}"
+    if _login_throttled(key):
+        raise HTTPException(status_code=429,
+                            detail="Too many attempts. Try again in a few minutes.")
+    user = db.scalar(select(User).where(User.email == request.email))
+    if user is None or not verify_password(request.password, user.password_hash):
+        _login_failures[key].append(time.time())
+        raise HTTPException(status_code=401, detail="Email or password is incorrect.")
+    _login_failures.pop(key, None)
+    set_session_cookie(response, req, create_session(db, user))
+    return user
+
+
+@app.post("/api/auth/logout", status_code=204)
+def logout(response: Response, db: Session = Depends(get_db),
+           token: str | None = Cookie(default=None, alias=SESSION_COOKIE)):
+    delete_session(db, token)
+    clear_session_cookie(response)
+    return None
+
+
+@app.get("/api/auth/me", response_model=UserResponse)
+def me(user: User = Depends(get_current_user)):
+    return user
+
+
 @app.get(
     "/api/library",
     response_model=list[LibraryEntryResponse],
 )
-def get_library(db: Session = Depends(get_db)):
+def get_library(db: Session = Depends(get_db),
+                user: User = Depends(get_current_user)):
     statement = (
         select(LibraryEntry)
         .options(joinedload(LibraryEntry.book))
+        .where(LibraryEntry.user_id == user.id)
         .order_by(LibraryEntry.date_added.desc())
     )
 
@@ -84,6 +195,7 @@ def get_library(db: Session = Depends(get_db)):
 def add_book(
     request: AddBookRequest,
     db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
 ):
     # Reuse an existing book if its ISBN matches.
     book = None
@@ -108,7 +220,8 @@ def add_book(
     # Avoid adding the same book to the library twice.
     existing_entry = db.scalar(
         select(LibraryEntry).where(
-            LibraryEntry.book_id == book.id
+            LibraryEntry.book_id == book.id,
+            LibraryEntry.user_id == user.id,
         )
     )
 
@@ -116,10 +229,10 @@ def add_book(
         db.rollback()
         raise HTTPException(
             status_code=409,
-            detail="This book is already in your library.",
+            detail="This book is already on your shelf.",
         )
 
-    entry = LibraryEntry(book_id=book.id)
+    entry = LibraryEntry(book_id=book.id, user_id=user.id)
     db.add(entry)
     db.commit()
     db.refresh(entry)
@@ -134,8 +247,13 @@ def add_book(
 def remove_book(
     entry_id: int,
     db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
 ):
-    entry = db.get(LibraryEntry, entry_id)
+    entry = db.scalar(
+        select(LibraryEntry).where(
+            LibraryEntry.id == entry_id, LibraryEntry.user_id == user.id
+        )
+    )
 
     if entry is None:
         raise HTTPException(
@@ -152,16 +270,18 @@ def remove_book(
     "/api/profile",
     response_model=UserProfileResponse,
 )
-def get_profile(db: Session = Depends(get_db)):
+def get_profile(db: Session = Depends(get_db),
+                user: User = Depends(get_current_user)):
     profile = db.scalar(
-        select(UserProfile).order_by(UserProfile.id).limit(1)
+        select(UserProfile).where(UserProfile.user_id == user.id)
     )
 
     if profile is None:
         profile = UserProfile(
-            display_name="Your reading nook",
-            bio="A little space for the books you love and the stories you have yet to discover.",
-            reading_quote="Just one more chapter.",
+            user_id=user.id,
+            display_name=user.display_name,
+            bio="A digital shelf for the physical books I own.",
+            reading_quote="Every book here is mine.",
         )
         db.add(profile)
         db.commit()
@@ -177,6 +297,7 @@ def get_profile(db: Session = Depends(get_db)):
 def update_profile(
     request: UserProfileUpdate,
     db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
 ):
     if not request.display_name.strip():
         raise HTTPException(
@@ -185,11 +306,11 @@ def update_profile(
         )
 
     profile = db.scalar(
-        select(UserProfile).order_by(UserProfile.id).limit(1)
+        select(UserProfile).where(UserProfile.user_id == user.id)
     )
 
     if profile is None:
-        profile = UserProfile()
+        profile = UserProfile(user_id=user.id)
         db.add(profile)
 
     profile.display_name = request.display_name.strip()
@@ -230,7 +351,7 @@ def index_page():
 
 @app.get("/{page_name}.html", include_in_schema=False)
 def serve_frontend_page(page_name: str):
-    allowed_pages = {"search", "library", "profile"}
+    allowed_pages = {"search", "library", "profile", "login"}
 
     if page_name not in allowed_pages:
         raise HTTPException(status_code=404, detail="Page not found")

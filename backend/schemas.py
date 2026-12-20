@@ -1,5 +1,7 @@
 from datetime import datetime
 
+import re
+
 from pydantic import BaseModel, ConfigDict, field_validator
 
 
@@ -81,5 +83,50 @@ class UserProfileResponse(BaseModel):
     reading_quote: str | None = None
     created_at: datetime
     updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+class RegisterRequest(BaseModel):
+    email: str
+    password: str
+    display_name: str | None = None
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def _email_valid(cls, value):
+        value = _blank_to_none(value)
+        if value is None or not _EMAIL_RE.match(value):
+            raise ValueError("Enter a valid email address.")
+        return value.lower()
+
+    @field_validator("password")
+    @classmethod
+    def _password_long_enough(cls, value):
+        if len(value) < 8:
+            raise ValueError("Password must be at least 8 characters.")
+        return value
+
+    _normalise_name = field_validator("display_name", mode="before")(_blank_to_none)
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def _email_normalised(cls, value):
+        value = _blank_to_none(value)
+        return value.lower() if value else value
+
+
+class UserResponse(BaseModel):
+    id: int
+    email: str
+    display_name: str
 
     model_config = ConfigDict(from_attributes=True)

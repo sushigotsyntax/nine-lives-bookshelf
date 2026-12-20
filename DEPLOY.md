@@ -4,9 +4,9 @@ Paperbloom is one container (FastAPI serves the API and the frontend) plus
 a PostgreSQL database. It honours the host-injected `PORT` and reads
 `DATABASE_URL` from the environment.
 
-> **Before going public:** Paperbloom has no login yet. Anyone who finds
-> the URL can add/remove books and edit the profile. Add authentication
-> first, or treat the deployment as a private demo and don't share the link.
+> **Accounts:** Paperbloom requires login; each user has their own
+> bookshelf. Registration is open, so anyone can create an account —
+> close registration in `backend/app.py` if you want a private instance.
 
 ## Option A — Free: Render + Neon
 

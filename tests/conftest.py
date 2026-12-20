@@ -14,8 +14,20 @@ from backend.database import Base, engine
 
 
 @pytest.fixture()
-def client():
+def anon_client():
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture()
+def client(anon_client):
+    """A client logged in as a freshly registered user."""
+    response = anon_client.post(
+        "/api/auth/register",
+        json={"email": "sushi@example.com", "password": "correct horse battery",
+              "display_name": "Sushi"},
+    )
+    assert response.status_code == 201
+    return anon_client
