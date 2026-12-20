@@ -39,8 +39,11 @@
 
     // Already logged in? Skip straight to the library.
     apiRequest("/auth/me")
-      .then(() => window.location.replace("./index.html"))
-      .catch(() => {});
+      .then(() => {
+        localStorage.setItem("paperbloom-authed", "1");
+        window.location.replace("./index.html");
+      })
+      .catch(() => localStorage.removeItem("paperbloom-authed"));
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -59,6 +62,7 @@
           method: "POST",
           body: JSON.stringify(payload),
         });
+        localStorage.setItem("paperbloom-authed", "1");
         window.location.replace("./index.html");
       } catch (error) {
         message.textContent = error.message || "Something went wrong. Try again.";
@@ -75,6 +79,7 @@
 
   apiRequest("/auth/me")
     .then((user) => {
+      localStorage.setItem("paperbloom-authed", "1");
       const box = document.createElement("div");
       box.className = "auth-user-box";
       const label = document.createElement("p");
@@ -85,6 +90,8 @@
       logout.textContent = "Log out";
       logout.addEventListener("click", async () => {
         try { await apiRequest("/auth/logout", { method: "POST" }); } catch {}
+          localStorage.removeItem("paperbloom-authed");
+        localStorage.removeItem("paperbloom-authed");
         window.location.replace("./login.html");
       });
       box.append(label, logout);
@@ -94,10 +101,15 @@
         topLogout.classList.add("auth-logout-topbar");
         topLogout.addEventListener("click", async () => {
           try { await apiRequest("/auth/logout", { method: "POST" }); } catch {}
+          localStorage.removeItem("paperbloom-authed");
+        localStorage.removeItem("paperbloom-authed");
           window.location.replace("./login.html");
         });
         topbar.appendChild(topLogout);
       }
     })
-    .catch(() => {}); // api.js redirects to login on 401
+    .catch(() => {
+      localStorage.removeItem("paperbloom-authed");
+      window.location.replace("./login.html");
+    });
 })();

@@ -7,6 +7,7 @@
   <meta name="description" content="Check if a book is already on your Paperbloom shelf, or add it." />
   <title>Find a Book — Paperbloom</title>
 
+  <script>if(!localStorage.getItem("paperbloom-authed"))location.replace("./login.html");</script>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
