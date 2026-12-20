@@ -245,8 +245,7 @@ document.addEventListener("DOMContentLoaded", loadLibrary);
         });
       });
     }
-    window.__renderShelf = renderShelf;
-
+  
     searchInput?.addEventListener("input", renderShelf);
     sortSelect?.addEventListener("change", renderShelf);
 

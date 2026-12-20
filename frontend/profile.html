@@ -288,6 +288,9 @@
     const DEFAULT_BIO =
       "A digital shelf for the physical books I own.";
 
+    const escapeHTML = (v) => String(v ?? "").replace(/[&<>"']/g,
+      (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
     function renderProfile(profile) {
       profileName.textContent = profile.display_name || "My bookshelf";
       profileBio.textContent = profile.bio || DEFAULT_BIO;
@@ -313,15 +316,15 @@
         if (entries.length) {
           recent.classList.remove("profile-placeholder");
           recent.innerHTML = entries.slice(0, 5).map((e) =>
-            `<p class="shelf-list-item">▤ ${e.book.title}` +
-            (e.book.author ? ` <span>— ${e.book.author}</span>` : "") + `</p>`
+            `<p class="shelf-list-item">▤ ${escapeHTML(e.book.title)}` +
+            (e.book.author ? ` <span>— ${escapeHTML(e.book.author)}</span>` : "") + `</p>`
           ).join("");
         }
         const authorBox = document.getElementById("shelf-authors");
         if (authors.length) {
           authorBox.classList.remove("profile-placeholder");
           authorBox.innerHTML = authors.slice(0, 12)
-            .map((a) => `<span class="author-chip">${a}</span>`).join(" ");
+            .map((a) => `<span class="author-chip">${escapeHTML(a)}</span>`).join(" ");
         }
       } catch (error) {
         console.error("Could not load library count:", error);

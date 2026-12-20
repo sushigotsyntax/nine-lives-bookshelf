@@ -1,6 +1,6 @@
 // Nine Lives Bookshelf app-shell cache: pages/assets work offline, API and book
 // search always go to the network so the library is never stale.
-const CACHE_NAME = "nlb-shell-v11";
+const CACHE_NAME = "nlb-shell-v12";
 const SHELL = [
   "./index.html",
   "./search.html",
@@ -15,7 +15,6 @@ const SHELL = [
   "./js/cover.js",
   "./js/auth.js",
   "./login.html",
-  "./js/vendor/html5-qrcode.min.js",
   "./manifest.json",
 ];
 
@@ -39,8 +38,12 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== "GET" || url.pathname.startsWith("/api/")) {
-    return; // network only
+  if (
+    event.request.method !== "GET" ||
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith("/api/")
+  ) {
+    return; // network only: API + third-party (search, covers, OCR)
   }
   // Stale-while-revalidate: instant from cache, refresh in background.
   event.respondWith(

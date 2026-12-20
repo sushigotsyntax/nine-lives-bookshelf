@@ -206,7 +206,6 @@ async function performSearch(query) {
 window.nlbSearch = performSearch;
 window.nlbSearchOpenLibrary = searchOpenLibrary;
 window.nlbRenderResults = renderSearchResults;
-window.nlbGetBookDetails = getBookDetails;
 
 if (searchForm && searchInput && searchResults) {
   searchForm.addEventListener("submit", (event) => {

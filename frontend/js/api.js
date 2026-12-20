@@ -39,13 +39,6 @@ async function apiRequest(endpoint, options = {}) {
 }
 
 /**
- * Check whether the backend is running.
- */
-async function checkBackendHealth() {
-  return apiRequest("/health");
-}
-
-/**
  * Fetch all books currently in your library.
  */
 async function getLibrary() {

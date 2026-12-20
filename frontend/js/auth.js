@@ -97,51 +97,6 @@
     return;
   }
 
-  // App pages: show who is logged in + a logout button in the sidebar.
-  const sidebarNote = document.querySelector(".sidebar-note");
-  const topbar = document.querySelector(".topbar");
-  if (!sidebarNote && !topbar) return;
-
-  apiRequest("/auth/me")
-    .then((user) => {
-      localStorage.setItem("nlb-authed", "1");
-      const box = document.createElement("div");
-      box.className = "auth-user-box";
-      const label = document.createElement("p");
-      label.textContent = `♡ ${user.display_name}`;
-      const logout = document.createElement("button");
-      logout.type = "button";
-      logout.className = "auth-logout-button";
-      logout.textContent = "Log out";
-      logout.addEventListener("click", async () => {
-        try { await apiRequest("/auth/logout", { method: "POST" }); } catch {}
-          localStorage.removeItem("nlb-authed");
-        localStorage.removeItem("nlb-authed");
-        window.location.replace("./login.html");
-      });
-      box.append(label, logout);
-      if (sidebarNote) sidebarNote.appendChild(box);
-      if (topbar) {
-        const topLogout = logout.cloneNode(true);
-        topLogout.classList.add("auth-logout-topbar");
-        topLogout.addEventListener("click", async () => {
-          try { await apiRequest("/auth/logout", { method: "POST" }); } catch {}
-          localStorage.removeItem("nlb-authed");
-        localStorage.removeItem("nlb-authed");
-          window.location.replace("./login.html");
-        });
-        topbar.appendChild(topLogout);
-      }
-    })
-    .catch((error) => {
-      // Only a real 401 means logged out. A slow network or a
-      // waking server must not bounce a signed-in user to login.
-      if (error && error.status === 401) {
-        localStorage.removeItem("nlb-authed");
-        window.location.replace("./login.html");
-      }
-    });
-
   const resetForm = document.getElementById("reset-form");
   if (resetForm) {
     const token = new URLSearchParams(window.location.search).get("token") || "";
@@ -173,4 +128,48 @@
       }
     });
   }
+
+  // App pages: show who is logged in + a logout button in the sidebar.
+  const sidebarNote = document.querySelector(".sidebar-note");
+  const topbar = document.querySelector(".topbar");
+  if (!sidebarNote && !topbar) return;
+
+  apiRequest("/auth/me")
+    .then((user) => {
+      localStorage.setItem("nlb-authed", "1");
+      const box = document.createElement("div");
+      box.className = "auth-user-box";
+      const label = document.createElement("p");
+      label.textContent = `♡ ${user.display_name}`;
+      const logout = document.createElement("button");
+      logout.type = "button";
+      logout.className = "auth-logout-button";
+      logout.textContent = "Log out";
+      logout.addEventListener("click", async () => {
+        try { await apiRequest("/auth/logout", { method: "POST" }); } catch {}
+        localStorage.removeItem("nlb-authed");
+        window.location.replace("./login.html");
+      });
+      box.append(label, logout);
+      if (sidebarNote) sidebarNote.appendChild(box);
+      if (topbar) {
+        const topLogout = logout.cloneNode(true);
+        topLogout.classList.add("auth-logout-topbar");
+        topLogout.addEventListener("click", async () => {
+          try { await apiRequest("/auth/logout", { method: "POST" }); } catch {}
+        localStorage.removeItem("nlb-authed");
+          window.location.replace("./login.html");
+        });
+        topbar.appendChild(topLogout);
+      }
+    })
+    .catch((error) => {
+      // Only a real 401 means logged out. A slow network or a
+      // waking server must not bounce a signed-in user to login.
+      if (error && error.status === 401) {
+        localStorage.removeItem("nlb-authed");
+        window.location.replace("./login.html");
+      }
+    });
+
 })();

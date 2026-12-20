@@ -2,7 +2,7 @@ from datetime import datetime
 
 import re
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 def _blank_to_none(value):
@@ -39,11 +39,26 @@ class LibraryEntryResponse(BaseModel):
 
 
 class AddBookRequest(BaseModel):
-    isbn: str | None = None
-    title: str
-    author: str | None = None
-    cover_url: str | None = None
-    publisher: str | None = None
+    isbn: str | None = Field(default=None, max_length=20)
+    title: str = Field(max_length=500)
+    author: str | None = Field(default=None, max_length=300)
+    cover_url: str | None = Field(default=None, max_length=1000)
+    publisher: str | None = Field(default=None, max_length=300)
+
+    @field_validator("isbn", mode="after")
+    @classmethod
+    def _isbn_normalised(cls, value):
+        if value is None:
+            return None
+        cleaned = re.sub(r"[^0-9Xx]", "", value).upper()
+        return cleaned or None
+
+    @field_validator("cover_url", mode="after")
+    @classmethod
+    def _cover_url_safe(cls, value):
+        if value is not None and not value.startswith(("https://", "http://")):
+            raise ValueError("Cover URL must start with http:// or https://.")
+        return value
 
     _normalise_optional = field_validator(
         "isbn", "author", "cover_url", "publisher", mode="before"
@@ -59,9 +74,9 @@ class AddBookRequest(BaseModel):
 
 
 class UserProfileUpdate(BaseModel):
-    display_name: str
-    bio: str | None = None
-    reading_quote: str | None = None
+    display_name: str = Field(max_length=80)
+    bio: str | None = Field(default=None, max_length=500)
+    reading_quote: str | None = Field(default=None, max_length=200)
 
     _normalise_optional = field_validator(
         "bio", "reading_quote", mode="before"
@@ -91,9 +106,9 @@ _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class RegisterRequest(BaseModel):
-    email: str
-    password: str
-    display_name: str | None = None
+    email: str = Field(max_length=320)
+    password: str = Field(max_length=128)
+    display_name: str | None = Field(default=None, max_length=80)
 
     @field_validator("email", mode="before")
     @classmethod
@@ -114,8 +129,8 @@ class RegisterRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    email: str
-    password: str
+    email: str = Field(max_length=320)
+    password: str = Field(max_length=128)
 
     @field_validator("email", mode="before")
     @classmethod
@@ -133,7 +148,7 @@ class UserResponse(BaseModel):
 
 
 class ForgotPasswordRequest(BaseModel):
-    email: str
+    email: str = Field(max_length=320)
 
     @field_validator("email", mode="before")
     @classmethod
@@ -143,8 +158,8 @@ class ForgotPasswordRequest(BaseModel):
 
 
 class ResetPasswordRequest(BaseModel):
-    token: str
-    password: str
+    token: str = Field(max_length=200)
+    password: str = Field(max_length=128)
 
     @field_validator("password")
     @classmethod

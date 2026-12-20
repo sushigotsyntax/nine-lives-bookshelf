@@ -139,3 +139,38 @@ def test_session_cookie_is_persistent_and_rolling(anon_client):
     assert me.status_code == 200
     # Fresh sessions are not rewritten on every page (perf); the
     # rolling refresh only fires past the session half-life.
+
+
+def test_security_headers_and_api_no_store(anon_client):
+    health = anon_client.get("/api/health")
+    assert health.headers["x-content-type-options"] == "nosniff"
+    assert health.headers["x-frame-options"] == "DENY"
+    assert health.headers["cache-control"] == "no-store"
+    assert health.json()["database"] in ("sqlite", "postgresql")
+    css = anon_client.get("/css/style.css")
+    assert "max-age=86400" in css.headers["cache-control"]
+
+
+def test_input_validation_limits(client):
+    assert client.post("/api/library", json={
+        "title": "x" * 501,
+    }).status_code == 422
+    assert client.post("/api/library", json={
+        "title": "Ok", "cover_url": "javascript:alert(1)",
+    }).status_code == 422
+    ok = client.post("/api/library", json={
+        "title": "Hyphen ISBN", "isbn": "978-0-13-468599-1",
+    })
+    assert ok.status_code in (200, 201)
+    assert ok.json()["book"]["isbn"] == "9780134685991"
+
+
+def test_cannot_delete_another_users_entry(client, anon_client):
+    mine = client.post("/api/library", json={"title": "Mine Only"})
+    entry_id = mine.json()["id"]
+    anon_client.post("/api/auth/register", json={
+        "email": "other@example.com", "password": "other-password-1",
+        "display_name": "Other",
+    })
+    assert anon_client.delete(f"/api/library/{entry_id}").status_code == 404
+    assert client.get("/api/library").status_code == 200

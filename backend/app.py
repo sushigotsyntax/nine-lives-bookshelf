@@ -1,3 +1,4 @@
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from collections import defaultdict
@@ -62,6 +63,10 @@ def ensure_schema() -> None:
             columns = {c["name"] for c in inspector.get_columns(table)}
             if "user_id" not in columns:
                 conn.execute(text(f"ALTER TABLE {table} ADD COLUMN user_id BIGINT"))
+        conn.execute(text(
+            "CREATE UNIQUE INDEX IF NOT EXISTS uq_books_isbn "
+            "ON books (isbn) WHERE isbn IS NOT NULL"
+        ))
         if engine.dialect.name == "postgresql":
             conn.execute(text(
                 "ALTER TABLE library_entries "
@@ -103,6 +108,49 @@ app.mount(
     name="assets",
 )
 
+from fastapi.middleware.gzip import GZipMiddleware
+
+app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+
+@app.middleware("http")
+async def security_and_cache_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src https://fonts.gstatic.com; "
+        "img-src 'self' data: https://covers.openlibrary.org; "
+        "connect-src 'self' https://openlibrary.org https://cdn.jsdelivr.net; "
+        "worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'",
+    )
+    response.headers.setdefault(
+        "Referrer-Policy", "strict-origin-when-cross-origin"
+    )
+    response.headers.setdefault(
+        "Permissions-Policy", "camera=(self), microphone=(), geolocation=()"
+    )
+    if request.url.scheme == "https" or (
+        request.headers.get("x-forwarded-proto") == "https"
+    ):
+        response.headers.setdefault(
+            "Strict-Transport-Security",
+            "max-age=31536000; includeSubDomains",
+        )
+    # Static assets: cache hard; the service worker versions the shell.
+    if request.url.path.startswith(("/css/", "/js/", "/assets/")):
+        response.headers.setdefault(
+            "Cache-Control", "public, max-age=86400, stale-while-revalidate=604800"
+        )
+    elif request.url.path.startswith("/api/"):
+        response.headers.setdefault("Cache-Control", "no-store")
+    return response
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -126,12 +174,18 @@ def health_check():
     }
 
 
+_DUMMY_HASH = hash_password('not-a-real-password')
+
 # Simple in-memory login throttle: 10 failures per email+IP per 15 min.
 _login_failures: dict[str, list[float]] = defaultdict(list)
 
 
 def _login_throttled(key: str) -> bool:
     now = time.time()
+    # Prune stale keys so sprayed emails cannot grow memory unbounded.
+    for stale in [k for k, v in _login_failures.items()
+                  if not v or now - v[-1] >= 900]:
+        _login_failures.pop(stale, None)
     _login_failures[key] = [t for t in _login_failures[key] if now - t < 900]
     return len(_login_failures[key]) >= 10
 
@@ -173,7 +227,10 @@ def login(request: LoginRequest, req: Request, response: Response,
         raise HTTPException(status_code=429,
                             detail="Too many attempts. Try again in a few minutes.")
     user = db.scalar(select(User).where(User.email == request.email))
-    if user is None or not verify_password(request.password, user.password_hash):
+    # Always run PBKDF2, even for unknown emails, so response timing
+    # does not reveal whether the account exists.
+    stored = user.password_hash if user is not None else _DUMMY_HASH
+    if user is None or not verify_password(request.password, stored):
         _login_failures[key].append(time.time())
         raise HTTPException(status_code=401, detail="Email or password is incorrect.")
     _login_failures.pop(key, None)
@@ -233,7 +290,12 @@ def forgot_password(request: ForgotPasswordRequest, req: Request,
         _reset_requests[key].append(now)
         user = db.scalar(select(User).where(User.email == request.email))
         if user is not None:
-            send_reset_email(user.email, create_reset_token(db, user))
+            token = create_reset_token(db, user)
+            # Background: response timing must not reveal existence,
+            # and a slow provider must not block the request.
+            threading.Thread(
+                target=send_reset_email, args=(user.email, token), daemon=True
+            ).start()
     return {"detail": "If that email has an account, a reset link is on its way."}
 
 

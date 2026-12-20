@@ -75,8 +75,19 @@
     status.textContent = "Starting camera…";
 
     if (typeof Html5Qrcode === "undefined") {
-      status.textContent = "Scanner couldn't load. You can type the ISBN instead.";
-      return;
+      // Lazy-load the 375KB decoder only when scanning is requested.
+      try {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "./js/vendor/html5-qrcode.min.js";
+          script.onload = resolve;
+          script.onerror = reject;
+          document.head.appendChild(script);
+        });
+      } catch {
+        status.textContent = "Scanner couldn't load. You can type the ISBN instead.";
+        return;
+      }
     }
     if (!window.isSecureContext) {
       status.textContent = "Camera needs HTTPS (or localhost). You can type the ISBN instead.";
