@@ -1696,3 +1696,26 @@ input:focus, textarea:focus, select:focus {
     padding: 10px 18px; min-height: 42px; border-radius: 999px;
   }
 }
+
+/* Profile panels: explicit light cards (were dark-on-dark). */
+.profile-panels { display: grid; gap: 18px; margin-top: 18px; }
+.profile-panel {
+  background: var(--surface); color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: var(--radius);
+  box-shadow: 5px 5px 0 rgba(20,27,52,.9);
+  padding: 24px 22px;
+}
+.profile-panel h2 { color: var(--ink); margin: 0 0 6px; }
+.profile-panel .panel-caption,
+.profile-panel .profile-note { color: var(--muted); }
+.profile-placeholder {
+  margin-top: 16px; padding: 28px 18px; text-align: center;
+  background: var(--pink-soft); color: var(--muted);
+  border: 1.5px dashed var(--ink); border-radius: 16px;
+}
+.profile-placeholder span { color: var(--maroon); font-size: 1.4rem; }
+.profile-form label { color: var(--ink); }
+.profile-form input, .profile-form textarea {
+  background: #FFFFFF; color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 12px;
+}
