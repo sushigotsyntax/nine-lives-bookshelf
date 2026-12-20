@@ -44,7 +44,7 @@ async function searchOpenLibrary(query) {
   }
 
   const data = await response.json();
-  return rankSearchResults(data.docs ?? [], query);
+  return rankSearchResults(data.docs ?? [], query, language);
 }
 
 const JUNK_TITLE = /\b(summary|summaries|workbook|journal|study guide|companion|analysis of|sparknotes|cliffsnotes|gradesaver|quicklet|book club|discussion guide|coloring|planner)\b/i;
@@ -56,7 +56,7 @@ function _normText(value) {
 
 // Open Library relevance buries the real book under summaries,
 // workbooks and duplicate editions. Re-rank for "the book in my hand".
-function rankSearchResults(docs, query) {
+function rankSearchResults(docs, query, language = "") {
   const q = _normText(query);
   const qTokens = new Set(q.split(" ").filter((t) => t.length > 2));
   const seen = new Set();
@@ -74,6 +74,14 @@ function rankSearchResults(docs, query) {
     for (const token of qTokens) {
       if (title.split(" ").includes(token)) score += 8;
       if (author.split(" ").includes(token)) score += 6;
+    }
+    if (language) {
+      const langs = doc.language || [];
+      if (!langs.includes(language)) continue;
+      // A work listing 8 languages matched via one edition; a work
+      // in only the chosen language is the actual book.
+      score += Math.round(60 / Math.max(langs.length, 1));
+      if (langs[0] === language) score += 20;
     }
     if (doc.cover_i) score += 5;
     if (doc.isbn?.length) score += 5;
