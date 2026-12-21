@@ -37,6 +37,16 @@
       setMode(mode === "login" ? "register" : "login")
     );
 
+    // Invite-only by default: only offer account creation when the
+    // server says registration is open. Login/reset never depend on it.
+    apiRequest("/health")
+      .then((health) => {
+        if (health.registration_open) {
+          document.getElementById("auth-register-row").hidden = false;
+        }
+      })
+      .catch(() => {});
+
     const forgotButton = document.getElementById("auth-forgot");
     if (forgotButton) {
       forgotButton.addEventListener("click", async () => {

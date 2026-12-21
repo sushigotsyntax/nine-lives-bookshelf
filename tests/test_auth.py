@@ -174,3 +174,25 @@ def test_cannot_delete_another_users_entry(client, anon_client):
     })
     assert anon_client.delete(f"/api/library/{entry_id}").status_code == 404
     assert client.get("/api/library").status_code == 200
+
+
+def test_registration_invite_only_by_default(anon_client, monkeypatch):
+    monkeypatch.setenv("REGISTRATION_OPEN", "false")
+    assert anon_client.get("/api/health").json()["registration_open"] is False
+    response = register(anon_client, email="stranger@example.com")
+    assert response.status_code == 403
+    assert "invite-only" in response.json()["detail"]
+
+
+def test_invite_only_does_not_block_login_or_reset(anon_client, monkeypatch):
+    assert register(anon_client, email="owner@example.com",
+                    password="correct horse battery").status_code == 201
+    anon_client.post("/api/auth/logout")
+    monkeypatch.setenv("REGISTRATION_OPEN", "false")
+    login = anon_client.post("/api/auth/login", json={
+        "email": "owner@example.com", "password": "correct horse battery"})
+    assert login.status_code == 200
+    forgot = anon_client.post("/api/auth/forgot-password",
+                              json={"email": "owner@example.com"})
+    assert forgot.status_code == 200
+    assert "reset link" in forgot.json()["detail"]

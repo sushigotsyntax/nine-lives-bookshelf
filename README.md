@@ -152,3 +152,9 @@ Expand library features in later phases
 📌 Project Status
 
 Nine Lives Bookshelf is under active development. Features, architecture, and deployment configuration may change as the project progresses.
+
+## Licence
+
+Copyright (c) 2026 Manvi Singh. All rights reserved. The source is
+public for viewing and evaluation; no licence is granted to use, copy,
+modify or distribute it. Registration on the live app is invite-only.

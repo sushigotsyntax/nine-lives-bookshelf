@@ -1,3 +1,4 @@
+import os
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -162,6 +163,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+def registration_open() -> bool:
+    """Invite-only by default: registration opens only when the
+    operator explicitly sets REGISTRATION_OPEN=true (e.g. while
+    inviting someone), then closes again when it is unset."""
+    return os.environ.get("REGISTRATION_OPEN", "").strip().lower() in {
+        "1", "true", "yes",
+    }
+
+
 @app.get("/api/health")
 def health_check():
     # Dialect only, never the URL: makes a missing DATABASE_URL in
@@ -171,6 +181,7 @@ def health_check():
         "status": "healthy",
         "app": "Nine Lives Bookshelf",
         "database": engine.dialect.name,
+        "registration_open": registration_open(),
     }
 
 
@@ -193,6 +204,11 @@ def _login_throttled(key: str) -> bool:
 @app.post("/api/auth/register", response_model=UserResponse, status_code=201)
 def register(request: RegisterRequest, req: Request, response: Response,
              db: Session = Depends(get_db)):
+    if not registration_open():
+        raise HTTPException(
+            status_code=403,
+            detail="Registration is invite-only right now.",
+        )
     existing = db.scalar(select(User).where(User.email == request.email))
     if existing is not None:
         raise HTTPException(status_code=409,

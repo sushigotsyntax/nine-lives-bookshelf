@@ -5,6 +5,8 @@ import tempfile
 _fd, _path = tempfile.mkstemp(suffix=".db")
 os.close(_fd)
 os.environ["DATABASE_URL"] = f"sqlite:///{_path}"
+# Tests exercise registration; production is invite-only by default.
+os.environ["REGISTRATION_OPEN"] = "true"
 
 import pytest
 from fastapi.testclient import TestClient
