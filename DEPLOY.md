@@ -5,8 +5,9 @@ a PostgreSQL database. It honours the host-injected `PORT` and reads
 `DATABASE_URL` from the environment.
 
 > **Accounts:** Nine Lives Bookshelf requires login; each user has their own
-> bookshelf. Registration is open, so anyone can create an account —
-> close registration in `backend/app.py` if you want a private instance.
+> bookshelf. Registration is invite-only by default — set
+> `REGISTRATION_OPEN=true` in the environment only while inviting someone,
+> then unset it to close registration again.
 
 ## Option A — Free: Render + Neon
 
