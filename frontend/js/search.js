@@ -27,12 +27,21 @@ const _searchCache = new Map();
 let _searchAbort = null;
 let _lastQuery = "";
 
-async function searchOpenLibrary(query) {
+let _userSearched = false;
+
+async function searchOpenLibrary(query, { background = false } = {}) {
   const language = searchLanguage?.value || "";
   const cacheKey = language + "|" + query.toLowerCase().trim();
   if (_searchCache.has(cacheKey)) return _searchCache.get(cacheKey);
-  _searchAbort?.abort();
-  _searchAbort = new AbortController();
+  // Background pre-warming must never abort (or be aborted by) a
+  // search the user actually typed.
+  let signal;
+  if (!background) {
+    _userSearched = true;
+    _searchAbort?.abort();
+    _searchAbort = new AbortController();
+    signal = _searchAbort.signal;
+  }
   const url = new URL("https://openlibrary.org/search.json");
 
   url.searchParams.set("q", query);
@@ -43,7 +52,7 @@ async function searchOpenLibrary(query) {
   );
   url.searchParams.set("limit", "40");
 
-  const response = await fetch(url, { signal: _searchAbort.signal });
+  const response = await fetch(url, { signal });
 
   if (!response.ok) {
     throw new Error(
@@ -55,16 +64,22 @@ async function searchOpenLibrary(query) {
   const ranked = rankSearchResults(data.docs ?? [], query, language);
   _searchCache.set(cacheKey, ranked);
   // Editions enrich in the background; first paint never waits on them.
-  enrichWithEditions(ranked, language, query).then(() => {
-    if (_lastQuery === query) renderSearchResults(ranked);
-  });
+  // Pre-warmed queries skip enrichment: 12 queries x 8 edition fetches
+  // would compete with the search the user actually typed.
+  if (!background) {
+    enrichWithEditions(ranked, language, query).then(() => {
+      if (_lastQuery === query) renderSearchResults(ranked);
+    });
+  }
   return ranked;
 }
 
-const JUNK_TITLE = /\b(summary|summaries|workbook|journal|study guide|companion|analysis of|sparknotes|cliffsnotes|gradesaver|quicklet|book club|discussion guide|coloring|planner)\b/i;
+const JUNK_TITLE = /\b(summary|summaries|workbook|journal|study guide|companion|analysis of|sparknotes|cliffsnotes|gradesaver|quicklet|book club|discussion guide|coloring|planner|modern critical interpretations|critical interpretations|annotated edition)\b/i;
 
 function _normText(value) {
-  return String(value || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ")
+  // Unicode-aware: Hindi/Kannada/etc. titles must survive normalising,
+  // not be stripped to empty strings.
+  return String(value || "").toLowerCase().replace(/[^\p{L}\p{N} ]/gu, " ")
     .replace(/\s+/g, " ").trim();
 }
 
@@ -72,15 +87,11 @@ function _normText(value) {
 // workbooks and duplicate editions. Re-rank for "the book in my hand".
 function rankSearchResults(docs, query, language = "") {
   const q = _normText(query);
-  const qTokens = new Set(q.split(" ").filter((t) => t.length > 2));
-  const seen = new Set();
+  const qTokens = new Set(q.split(" ").filter((t) => t.length > 1));
   const scored = [];
   for (const doc of docs) {
     const title = _normText(doc.title);
     const author = _normText((doc.author_name || [])[0]);
-    const dedupeKey = title + "|" + author;
-    if (seen.has(dedupeKey)) continue;
-    seen.add(dedupeKey);
     let score = 0;
     if (title === q) score += 100;
     else if (q && title.startsWith(q)) score += 60;
@@ -95,23 +106,36 @@ function rankSearchResults(docs, query, language = "") {
     if (language) {
       const langs = doc.language || [];
       if (!langs.includes(language)) continue;
-      // A work listing 8 languages matched via one edition; a work
-      // in only the chosen language is the actual book.
-      score += Math.round(60 / Math.max(langs.length, 1));
-      if (langs[0] === language) score += 20;
+      // Small nudge only. A big specificity bonus let single-language
+      // independently-published knockoffs (English-only, no readers)
+      // outrank the real book, which lists many languages precisely
+      // because it is widely translated. The edition step below is
+      // what guarantees the copy shown is in the chosen language.
+      score += Math.min(12, Math.round(24 / Math.max(langs.length, 1)));
+      if (langs[0] === language) score += 6;
     }
     // Popularity: people usually search for the well-known book.
-    score += Math.log10(1 + (doc.want_to_read_count || 0)) * 6;
-    score += Math.log10(1 + (doc.ratings_count || 0)) * 4;
-    score += Math.min(doc.edition_count || 0, 50) * 0.4;
+    score += Math.log10(1 + (doc.want_to_read_count || 0)) * 10;
+    score += Math.log10(1 + (doc.ratings_count || 0)) * 6;
+    score += Math.min(doc.edition_count || 0, 50) * 0.6;
     if (doc.cover_i) score += 5;
     if (doc.isbn?.length) score += 5;
     if (JUNK_TITLE.test(doc.title || "")) score -= 80;
     if ((doc.title || "").length > 80) score -= 10;
-    scored.push({ doc, score });
+    scored.push({ doc, score, title });
   }
-  return scored.sort((a, b) => b.score - a.score)
-    .slice(0, 12).map((entry) => entry.doc);
+  // Dedupe after scoring so the best copy wins: Open Library carries
+  // many same-title records (fake-author knockoffs of popular books,
+  // reprints), and keeping the first seen buried the real one.
+  const seen = new Set();
+  const ranked = [];
+  for (const entry of scored.sort((a, b) => b.score - a.score)) {
+    if (seen.has(entry.title)) continue;
+    seen.add(entry.title);
+    ranked.push(entry.doc);
+    if (ranked.length >= 12) break;
+  }
+  return ranked;
 }
 window.nlbRankSearchResults = rankSearchResults;
 
@@ -171,13 +195,24 @@ async function enrichWithEditions(docs, language, query) {
         let score = 0;
         if (langs.includes(wanted)) score += 50;
         else if (language) continue;
-        if (e.isbn_13?.length) score += 15;
+        if (e.isbn_13?.length) score += 25;
+        else if (e.isbn_10?.length) score += 10;
         if (e.covers?.length) score += 10;
         if (e.publishers?.length) score += 8;
-        if (e.publish_date) score += 4;
+        const year = Number((e.publish_date || "").match(/\d{4}/)?.[0] || 0);
+        if (year >= 1980) score += 6;
+        else if (year && year < 1900) score -= 25;
+        else if (year && year < 1950) score -= 10;
         const t = _normText(e.title);
         for (const token of qTokens) if (t.split(" ").includes(token)) score += 6;
-        if (/independently published/i.test((e.publishers || [])[0] || "")) score -= 12;
+        // The edition should be the book itself, not a graphic-history
+        // volume or box set hanging off the same work record.
+        const workTitle = _normText(doc.title);
+        if (t === workTitle) score += 18;
+        else if (workTitle && t.startsWith(workTitle)) score += 8;
+        if (/\b(graphic|volume|box set|collection)\b/i.test(e.title || "")
+            && !/\b(graphic|volume|box|collection)\b/i.test(query)) score -= 15;
+        if (/independently published|createspace/i.test((e.publishers || [])[0] || "")) score -= 25;
         if (score > bestScore) { bestScore = score; best = e; }
       }
       if (best) {
@@ -387,7 +422,11 @@ const POPULAR_QUERIES = [
 if ("requestIdleCallback" in window) {
   requestIdleCallback(() => {
     POPULAR_QUERIES.reduce(
-      (chain, q) => chain.then(() => searchOpenLibrary(q).catch(() => {})),
+      (chain, q) => chain.then(() => {
+        // Stop the moment she searches herself; her query wins.
+        if (_userSearched) return;
+        return searchOpenLibrary(q, { background: true }).catch(() => {});
+      }),
       Promise.resolve()
     );
   }, { timeout: 4000 });
