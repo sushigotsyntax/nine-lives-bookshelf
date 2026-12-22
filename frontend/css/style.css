@@ -1,29 +1,11 @@
 /* =========================================================
    NINE LIVES BOOKSHELF — Complete stylesheet
-   Dreamy midnight palette, soft halos, lilies & sleepy kitties
+   Portfolio theme (cream paper / ink navy) over the original layout rules
    ========================================================= */
 
 :root {
-  color-scheme: dark;
-  --bg: #171827;
-  --sidebar-bg: #1d1f34;
-  --surface: #202237;
-  --surface-raised: #272940;
-  --surface-glow: rgba(189, 183, 245, 0.12);
-  --lavender: #c5bdf6;
-  --lavender-bright: #d5caff;
-  --pink: #f0c9e1;
-  --mint: #a8d7c8;
-  --text: #f6f0ff;
-  --muted: #b6b6dc;
-  --muted-dim: #888ab8;
-  --border: rgba(197, 189, 246, 0.14);
-  --border-strong: rgba(197, 189, 246, 0.24);
-  --radius: 20px;
   --sidebar-width: 252px;
   --topbar-height: 82px;
-  --halo-pink: rgba(255, 207, 237, 0.42);
-  --halo-lavender: rgba(189, 183, 245, 0.38);
 }
 
 /* ---------- Reset ---------- */
@@ -49,8 +31,6 @@ body {
       transparent 55%
     ),
     var(--bg);
-  color: var(--text);
-  font-family: Inter, "Segoe UI", sans-serif;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -79,7 +59,6 @@ svg {
 
 ::selection {
   color: #171827;
-  background: var(--lavender);
 }
 
 /* ---------- App layout ---------- */
@@ -102,7 +81,6 @@ svg {
   padding: 18px 12px 14px;
   overflow: hidden;
   background: var(--sidebar-bg);
-  border-right: 1px solid var(--border);
 }
 
 .main-content {
@@ -113,20 +91,14 @@ svg {
 }
 
 .topbar {
-  position: relative;
-  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: var(--topbar-height);
   padding: 14px clamp(22px, 3vw, 42px);
-  background: rgba(23, 24, 39, 0.88);
-  border-bottom: 1px solid var(--border);
 }
 
 .page-content {
-  position: relative;
-  z-index: 1;
   width: 100%;
   max-width: 1420px;
   margin-inline: auto;
@@ -137,9 +109,6 @@ svg {
 /* ---------- Branding ---------- */
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   width: 100%;
   min-width: 0;
   padding: 8px 10px;
@@ -148,11 +117,6 @@ svg {
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
   border: 1px solid rgba(197, 189, 246, 0.24);
   border-radius: 17px;
   background: rgba(197, 189, 246, 0.09);
@@ -167,7 +131,6 @@ svg {
 }
 
 .brand-copy {
-  display: flex;
   flex-direction: column;
   flex: 1;
   min-width: 0;
@@ -176,14 +139,11 @@ svg {
 
 .brand-name {
   display: block;
-  font-size: clamp(20px, 1.7vw, 27px);
   line-height: 1.1;
   white-space: nowrap;
-  letter-spacing: -0.7px;
 }
 
 .brand-tagline {
-  font-size: 11px;
   line-height: 1.4;
   white-space: nowrap;
 }
@@ -210,12 +170,6 @@ svg {
   min-height: 46px;
   padding: 10px 13px;
   color: var(--muted);
-  border: 1px solid transparent;
-  border-radius: 13px;
-  transition:
-    color 180ms ease,
-    background 180ms ease,
-    border-color 180ms ease;
 }
 
 .nav-icon {
@@ -230,7 +184,6 @@ svg {
 .nav-link.active {
   color: var(--text);
   background: rgba(197, 189, 246, 0.09);
-  border-color: rgba(197, 189, 246, 0.12);
 }
 
 .nav-link:hover .nav-icon,
@@ -246,8 +199,6 @@ svg {
   margin-top: auto;
   padding: 22px 18px 18px;
   overflow: visible;
-  background: rgba(39, 41, 64, 0.94);
-  border: 1px solid var(--border);
   border-radius: 18px;
   box-shadow: 0 8px 30px rgba(8, 8, 20, 0.12);
 }
@@ -261,7 +212,6 @@ svg {
 
 .sidebar-note p {
   margin: 12px 0 8px;
-  color: var(--text);
   font-family: Georgia, "Times New Roman", serif;
   font-size: 16px;
   font-weight: 600;
@@ -276,7 +226,6 @@ svg {
 
 .sidebar-footer {
   padding-top: 18px;
-  color: var(--muted-dim);
   font-size: 10px;
   text-align: center;
 }
@@ -285,10 +234,7 @@ svg {
 
 .eyebrow {
   margin: 0;
-  color: var(--muted);
-  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 1.8px;
 }
 
 .topbar-title {
@@ -307,23 +253,11 @@ svg {
   gap: 10px;
   min-height: 46px;
   padding: 11px 19px;
-  color: #171827;
-  background: var(--lavender);
-  border: 1px solid transparent;
-  border-radius: 13px;
-  font-weight: 750;
-  box-shadow: 0 0 0 rgba(197, 189, 246, 0);
-  transition:
-    transform 180ms ease,
-    background 180ms ease,
-    box-shadow 180ms ease;
 }
 
 .topbar-action:hover,
 .primary-button:hover {
-  transform: translateY(-2px);
   background: var(--lavender-bright);
-  box-shadow: 0 0 22px rgba(189, 183, 245, 0.2);
 }
 
 .topbar-action > span:first-child {
@@ -424,37 +358,7 @@ svg {
   add a broader, subdued halo without replacing the artwork.
 */
 
-.lily-decoration,
-.lily-left,
-.lily-right {
-  position: absolute;
-  z-index: 0;
-  max-width: none;
-  pointer-events: none;
-  opacity: 0.66;
-  filter:
-    drop-shadow(0 0 5px rgba(255, 218, 239, 0.42))
-    drop-shadow(0 0 14px rgba(240, 201, 225, 0.38))
-    drop-shadow(0 0 28px rgba(189, 183, 245, 0.32))
-    drop-shadow(0 0 46px rgba(189, 183, 245, 0.2));
-  transition:
-    opacity 250ms ease,
-    filter 250ms ease;
-}
-
 /* Broad ambient halo behind the lily artwork. */
-.lily-decoration::before,
-.lily-left::before,
-.lily-right::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 12%;
-  border-radius: 50%;
-  background: rgba(189, 183, 245, 0.16);
-  filter: blur(38px);
-  pointer-events: none;
-}
 
 /* ---------- Stats ---------- */
 
@@ -471,9 +375,6 @@ svg {
   gap: 15px;
   min-height: 100px;
   padding: 20px 24px;
-  background: rgba(32, 34, 55, 0.94);
-  border: 1px solid var(--border);
-  border-radius: 19px;
   transition:
     border-color 180ms ease,
     background 180ms ease;
@@ -491,8 +392,6 @@ svg {
   height: 48px;
   place-items: center;
   color: var(--lavender);
-  background: rgba(197, 189, 246, 0.1);
-  border-radius: 15px;
   font-size: 23px;
 }
 
@@ -566,15 +465,6 @@ svg {
   padding: 30px 20px;
   overflow: hidden;
   text-align: center;
-  background:
-    radial-gradient(
-      ellipse at 50% 100%,
-      rgba(189, 183, 245, 0.055),
-      transparent 65%
-    ),
-    rgba(32, 34, 55, 0.74);
-  border: 1px dashed rgba(197, 189, 246, 0.23);
-  border-radius: 20px;
 }
 
 .empty-flower {
@@ -603,17 +493,9 @@ svg {
 .book-card {
   min-width: 0;
   padding: 14px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  transition:
-    transform 180ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease;
 }
 
 .book-card:hover {
-  transform: translateY(-3px);
   border-color: var(--border-strong);
   box-shadow: 0 10px 28px rgba(5, 5, 16, 0.18);
 }
@@ -650,13 +532,10 @@ svg {
   gap: 15px;
   margin-top: 32px;
   padding-top: 18px;
-  color: var(--muted-dim);
   border-top: 1px solid var(--border);
-  font-size: 10px;
 }
 
 .page-footer span:first-child {
-  color: var(--lavender);
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 700;
 }
@@ -671,15 +550,6 @@ svg {
   display: grid;
   gap: 10px;
   width: min(360px, calc(100vw - 32px));
-}
-
-.toast {
-  padding: 14px 17px;
-  color: var(--text);
-  background: var(--surface-raised);
-  border: 1px solid var(--border-strong);
-  border-radius: 13px;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
 }
 
 /* ---------- Mobile navigation ---------- */
@@ -829,11 +699,8 @@ svg {
   width: 100%;
   height: 54px;
   padding: 0 18px;
-  border: 1px solid rgba(197, 189, 246, 0.35);
   border-radius: 14px;
   outline: none;
-  background: rgba(35, 35, 57, 0.82);
-  color: #f1edff;
   font: inherit;
   font-size: 15px;
   box-sizing: border-box;
@@ -868,12 +735,6 @@ svg {
   white-space: nowrap;
   cursor: pointer;
 }
-
-/* Give the results some space below the form */
-#search-results {
-  margin-top: 0;
-}
-
 /* Keep the search comfortable on smaller screens */
 @media (max-width: 600px) {
   .search-form {
@@ -1130,12 +991,7 @@ svg {
   width: 100%;
   max-width: 380px;
   padding: 30px 26px 24px;
-  border: 1px solid rgba(194, 177, 255, 0.2);
-  border-radius: 22px;
-  background: #201f35;
-  color: #f1ecff;
   text-align: center;
-  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.35);
   animation: modal-pop-in 180ms ease-out;
 }
 
@@ -1329,10 +1185,7 @@ svg {
   background: rgba(10, 10, 20, 0.72); backdrop-filter: blur(3px);
 }
 .scanner-card {
-  position: relative; width: min(440px, 100%);
-  background: var(--surface, #1e1f30); color: inherit;
-  border-radius: 20px; padding: 20px; text-align: center;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  position: relative; width: min(440px, 100%); padding: 20px; text-align: center;
 }
 .scanner-reader { border-radius: 14px; overflow: hidden; margin: 12px 0; }
 .scanner-reader video { width: 100% !important; height: auto !important; }
@@ -1342,12 +1195,8 @@ svg {
 /* ===== Auth (login / register) ===== */
 .auth-page { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
 .auth-card {
-  width: min(400px, 100%); text-align: center;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 32px 28px;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+  width: min(400px, 100%); text-align: center; padding: 32px 28px;
 }
-.auth-kitty { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; }
 .auth-subtitle { color: var(--muted); margin-top: 4px; }
 .auth-form { display: grid; gap: 14px; text-align: left; margin-top: 20px; }
 .auth-form label { display: grid; gap: 6px; color: var(--muted); }
@@ -1360,12 +1209,12 @@ svg {
 .auth-submit { width: 100%; }
 .auth-switch { color: var(--muted); }
 .auth-switch-button {
-  background: none; border: none; color: var(--lavender);
+  background: none; border: none;
   cursor: pointer; font: inherit; text-decoration: underline;
 }
 .auth-user-box { margin-top: 12px; display: grid; gap: 6px; }
 .auth-logout-button {
-  background: none; border: 1px solid var(--border-strong); color: var(--muted);
+  background: none; border: 1px solid var(--border-strong);
   border-radius: 999px; padding: 6px 14px; cursor: pointer; font: inherit;
 }
 .auth-logout-button:hover { color: var(--text); border-color: var(--lavender); }
@@ -1377,17 +1226,6 @@ svg {
    grids read as shelves: a plank under each row, covers with a spine
    edge and a soft shadow, lifting slightly when touched. */
 .book-grid, .library-grid {
-  background:
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent calc(100% - 14px),
-      rgba(197, 189, 246, 0.10) calc(100% - 14px),
-      rgba(197, 189, 246, 0.22) calc(100% - 10px),
-      rgba(0, 0, 0, 0.35) calc(100% - 10px),
-      transparent 100%
-    );
-  background-size: 100% 340px;
   padding-bottom: 18px;
 }
 .book-card {
@@ -1407,9 +1245,7 @@ svg {
 .shelf-list-item { margin: 6px 0; text-align: left; }
 .shelf-list-item span { color: var(--muted); }
 .author-chip {
-  display: inline-block; margin: 3px 2px; padding: 4px 12px;
-  border: 1px solid var(--border-strong); border-radius: 999px;
-  color: var(--lavender-bright); font-size: 0.92em;
+  display: inline-block; margin: 3px 2px;
 }
 
 /* =========================================================
@@ -1425,7 +1261,6 @@ svg {
   --line: rgba(20,27,52,.16); --line-navy: rgba(255,248,236,.18);
   --bg: var(--paper); --sidebar-bg: var(--navy);
   --surface: #FFFDF6; --surface-raised: #FFFFFF;
-  --surface-glow: rgba(184,166,232,.18);
   --lavender: var(--lav); --lavender-bright: var(--lav-deep);
   --text: var(--ink); --muted: #454B6B; --muted-dim: #7A7FA3;
   --border: var(--line); --border-strong: rgba(20,27,52,.4);
@@ -1465,9 +1300,7 @@ h1 { font-weight: 900; }
 .nav-link.active { background: var(--lav); color: var(--ink); border-color: var(--ink); }
 .mobile-nav {
   background: var(--paper); border-top: 1.5px solid var(--ink); color: var(--ink);
-}
-.mobile-nav-link.active { color: var(--lav-deep); }
-.primary-button, .topbar-action {
+}.primary-button, .topbar-action {
   background: var(--lav-deep); color: #FFF8EC;
   border: 1.5px solid var(--ink); border-radius: 999px; font-weight: 700;
   box-shadow: 3px 3px 0 var(--ink);
@@ -1537,7 +1370,6 @@ input:focus, textarea:focus, select:focus {
 .book-modal-details { text-align: left; display: grid; gap: 6px; }
 .book-modal-details dt { font-family: var(--mono); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--lav-deep); }
 .book-modal-details dd { margin: 0; }
-.auth-kitty { border: 1.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .page-footer { font-family: var(--hand); font-size: 1.25rem; color: var(--lav-deep); }
 
 /* ===== Navigation & motion polish ===== */
