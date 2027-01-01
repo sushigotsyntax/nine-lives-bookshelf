@@ -102,13 +102,27 @@
         Html5QrcodeSupportedFormats.UPC_E,
       ],
       verbose: false,
+      experimentalFeatures: { useBarCodeDetectorIfSupported: true },
     });
 
     try {
       scanning = true;
       await scanner.start(
         { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 280, height: 160 } },
+        {
+          fps: 15,
+          // Wide box: book barcodes are wide and short, and the
+          // ISBN one sits beside a price barcode.
+          qrbox: (viewWidth, viewHeight) => ({
+            width: Math.floor(viewWidth * 0.92),
+            height: Math.floor(Math.min(viewHeight * 0.45, 240)),
+          }),
+          videoConstraints: {
+            facingMode: "environment",
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+          },
+        },
         onDecoded,
         () => {} // per-frame decode misses are normal
       );
