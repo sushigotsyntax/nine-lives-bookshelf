@@ -42,9 +42,10 @@ async function searchOpenLibrary(query, { background = false } = {}) {
     _searchAbort = new AbortController();
     signal = _searchAbort.signal;
   }
+  const isbnMatch = query.trim().match(/^(?:isbn[:\s-]*)?([0-9][0-9\s-]{8,16}[0-9Xx])$/i);
+  const isbn = isbnMatch ? isbnMatch[1].replace(/[^0-9Xx]/g, "") : "";
   const url = new URL("https://openlibrary.org/search.json");
-
-  url.searchParams.set("q", query);
+  url.searchParams.set("q", isbn ? `isbn:${isbn}` : query);
   if (language) url.searchParams.set("language", language);
   url.searchParams.set(
     "fields",
@@ -373,10 +374,24 @@ async function performSearch(query) {
 
   try {
     // Shelf check runs alongside the search, not after it.
-    const [items] = await Promise.all([
+    let [items] = await Promise.all([
       searchOpenLibrary(query),
       getOwnedIsbns(),
     ]);
+    const isbnOnly = query.trim().replace(/^isbn[:\s-]*/i, "").replace(/[^0-9Xx]/g, "");
+    if (!items.length && /^97[89]\d{10}$|^\d{9}[\dXx]$/.test(isbnOnly)) {
+      items = await googleBooksIsbn(isbnOnly).catch(() => []);
+      if (!items.length) {
+        // Not in any catalogue: prefill manual add with the ISBN.
+        const isbnInput = document.getElementById("manual-isbn");
+        if (isbnInput) isbnInput.value = isbnOnly;
+        document.querySelector(".manual-add")?.setAttribute("open", "");
+        showSearchMessage(
+          "That ISBN isn't in the catalogue yet — add it by hand below, ISBN filled in for you ♡",
+          "info"
+        );
+      }
+    }
     await renderSearchResults(items);
   } catch (error) {
     if (error.name === "AbortError") return; // newer search took over
@@ -388,6 +403,32 @@ async function performSearch(query) {
       </div>
     `;
   }
+}
+
+async function googleBooksIsbn(isbn) {
+  const res = await fetch(
+    `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`
+  );
+  if (!res.ok) return [];
+  const data = await res.json();
+  return (data.items || []).map((item) => {
+    const v = item.volumeInfo || {};
+    return {
+      title: v.title || "Untitled",
+      author_name: v.authors || [],
+      isbn: [isbn],
+      publisher: v.publisher ? [v.publisher] : [],
+      language: v.language ? [v.language.slice(0, 3)] : [],
+      _edition: {
+        title: v.title || "Untitled",
+        publisher: v.publisher || "",
+        year: (v.publishedDate || "").slice(0, 4),
+        isbn,
+        cover: (v.imageLinks?.thumbnail || "").replace("http://", "https://"),
+        languageName: "",
+      },
+    };
+  });
 }
 
 // Used by scanner.js after a barcode decode.

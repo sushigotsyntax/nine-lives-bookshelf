@@ -125,8 +125,8 @@ async def security_and_cache_headers(request: Request, call_next):
         "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; "
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src https://fonts.gstatic.com; "
-        "img-src 'self' data: https://covers.openlibrary.org; "
-        "connect-src 'self' https://openlibrary.org https://cdn.jsdelivr.net; "
+        "img-src 'self' data: https://covers.openlibrary.org https://books.google.com https://books.googleusercontent.com; "
+        "connect-src 'self' https://openlibrary.org https://cdn.jsdelivr.net https://www.googleapis.com; "
         "worker-src 'self' blob: https://cdn.jsdelivr.net; ""frame-ancestors 'none'; base-uri 'self'",
     )
     response.headers.setdefault(
