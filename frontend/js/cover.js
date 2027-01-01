@@ -161,6 +161,14 @@
       await loadTesseract();
       const image = await preprocess(file).catch(() => file);
       const { data } = await window.Tesseract.recognize(image, "eng", {
+        // All engine assets from jsDelivr: the default language-data
+        // host is blocked by our CSP and the download hangs forever.
+        workerPath:
+          "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",
+        corePath:
+          "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.0",
+        langPath:
+          "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int",
         logger: (m) => {
           if (m.status === "recognizing text") {
             status.textContent = `Reading the cover… ${Math.round(m.progress * 100)}%`;
