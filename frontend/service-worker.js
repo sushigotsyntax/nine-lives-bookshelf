@@ -45,6 +45,12 @@ self.addEventListener("fetch", (event) => {
   ) {
     return; // network only: API + third-party (search, covers, OCR)
   }
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match(event.request))
+    );
+    return;
+  }
   // Stale-while-revalidate: instant from cache, refresh in background.
   event.respondWith(
     caches.match(event.request).then((cached) => {
