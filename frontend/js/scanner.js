@@ -136,6 +136,8 @@
   }
 
   scanButton.addEventListener("click", startScanner);
+  document.getElementById("barcode-button")
+    ?.addEventListener("click", startScanner);
   document.getElementById("cover-again-button")?.addEventListener("click", () => {
     document.getElementById("cover-file-input")?.click();
   });

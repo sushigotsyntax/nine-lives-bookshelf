@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@500;600&family=Newsreader:ital,opsz@1,6..72&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=24" />
+  <link rel="stylesheet" href="./css/style.css?v=25" />
 </head>
 
 <body>
@@ -113,8 +113,11 @@
             <option value="kor">Korean</option>
           </select>
           <button class="primary-button" type="submit">Search</button>
+          <button class="primary-button scan-button" type="button" id="barcode-button">
+            Scan barcode 📷
+          </button>
           <button class="primary-button scan-button" type="button" id="cover-button">
-            Scan cover 📷
+            Scan cover
           </button>
           <input id="cover-file-input" type="file" accept="image/*"
                  capture="environment" hidden />
@@ -124,13 +127,13 @@
           <div class="scanner-backdrop" id="scanner-backdrop"></div>
           <div class="scanner-card">
             <h2 id="scanner-title">Scan a book</h2>
-            <p class="scanner-hint">Photograph the cover — I'll read the title and author and find the best match.</p>
+            <p class="scanner-hint">Point at the ISBN barcode on the back — or photograph the cover and I'll read the title and author.</p>
             <img id="cover-preview" class="cover-preview" alt="Your cover photo" hidden />
             <div id="scanner-reader" class="scanner-reader" hidden></div>
             <p id="scanner-status" class="scanner-status" aria-live="polite"></p>
             <div class="scanner-actions">
               <button class="primary-button" type="button" id="cover-again-button">Take / upload photo</button>
-              <button class="primary-button" type="button" id="scan-button">Scan barcode instead</button>
+              <button class="primary-button" type="button" id="scan-button">Scan barcode</button>
               <button class="primary-button" type="button" id="scanner-close">Close</button>
             </div>
           </div>
@@ -193,12 +196,12 @@
 
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <script src="./js/api.js?v=24"></script>
-  <script src="./js/library.js?v=24"></script>
-  <script src="./js/search.js?v=24"></script>
-  <script src="./js/scanner.js?v=24"></script>
-  <script src="./js/cover.js?v=24"></script>
-  <script src="./js/app.js?v=24"></script>
-  <script src="./js/auth.js?v=24"></script>
+  <script src="./js/api.js?v=25"></script>
+  <script src="./js/library.js?v=25"></script>
+  <script src="./js/search.js?v=25"></script>
+  <script src="./js/scanner.js?v=25"></script>
+  <script src="./js/cover.js?v=25"></script>
+  <script src="./js/app.js?v=25"></script>
+  <script src="./js/auth.js?v=25"></script>
 </body>
 </html>

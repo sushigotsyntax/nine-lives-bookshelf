@@ -99,7 +99,10 @@ async function loadLibrary() {
         /^https?:\/\//i.test(rawCover) &&
         !/example\.com/i.test(rawCover);
 
-      const cover = validCover ? escapeHTML(rawCover) : "";
+      const isbnCover = book.isbn
+        ? `https://covers.openlibrary.org/b/isbn/${book.isbn.replace(/[^0-9Xx]/g, "")}-M.jpg`
+        : "";
+      const cover = validCover ? escapeHTML(rawCover) : escapeHTML(isbnCover);
 
       return `
         <article class="book-card" data-entry-id="${entry.id}" tabindex="0" role="button" aria-label="Details for ${title}">
@@ -221,7 +224,10 @@ document.addEventListener("DOMContentLoaded", loadLibrary);
         const title = escapeHTML(book.title || "Untitled");
         const author = escapeHTML(book.author || "Unknown author");
         const cover = /^https?:\/\//i.test(book.cover_url || "")
-          ? escapeHTML(book.cover_url) : "";
+          ? escapeHTML(book.cover_url)
+          : (book.isbn
+              ? `https://covers.openlibrary.org/b/isbn/${book.isbn.replace(/[^0-9Xx]/g, "")}-M.jpg`
+              : "");
         return `
           <article class="book-card" data-entry-id="${entry.id}" tabindex="0"
                    role="button" aria-label="Details for ${title}">
