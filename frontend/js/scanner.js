@@ -1,8 +1,7 @@
 /**
  * ISBN barcode scanner.
  *
- * Camera decoding via vendored html5-qrcode (works in iOS Safari, which
- * has no native BarcodeDetector). A decoded EAN-13 starting 978/979 is
+ * Camera decoding via ZXing (html5-qrcode failed to decode on iOS). A decoded EAN-13 starting 978/979 is
  * the book's ISBN-13; after checksum validation it runs through the
  * exact same search -> ownership check -> add flow as typing it.
  */
@@ -46,10 +45,10 @@
   window.nlbNormaliseIsbn = normaliseScannedCode;
 
   async function stopScanner() {
-    if (scanner && scanning) {
-      scanning = false;
-      try { await scanner.stop(); } catch { /* already stopped */ }
-      try { scanner.clear(); } catch { /* nothing to clear */ }
+    scanning = false;
+    if (scanner) {
+      try { scanner.reset(); } catch { /* already stopped */ }
+      scanner = null;
     }
     modal.hidden = true;
   }
@@ -69,17 +68,18 @@
 
   async function startScanner() {
     modal.hidden = false;
-    document.getElementById("scanner-reader").hidden = false;
+    const readerEl = document.getElementById("scanner-reader");
+    readerEl.hidden = false;
     const preview = document.getElementById("cover-preview");
     if (preview) preview.hidden = true;
     status.textContent = "Starting camera…";
 
-    if (typeof Html5Qrcode === "undefined") {
-      // Lazy-load the 375KB decoder only when scanning is requested.
+    if (typeof ZXing === "undefined") {
       try {
         await new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = "./js/vendor/html5-qrcode.min.js";
+          script.src =
+            "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
           script.onload = resolve;
           script.onerror = reject;
           document.head.appendChild(script);
@@ -94,39 +94,25 @@
       return;
     }
 
-    scanner = new Html5Qrcode("scanner-reader", {
-      formatsToSupport: [
-        Html5QrcodeSupportedFormats.EAN_13,
-        Html5QrcodeSupportedFormats.EAN_8,
-        Html5QrcodeSupportedFormats.UPC_A,
-        Html5QrcodeSupportedFormats.UPC_E,
-      ],
-      verbose: false,
-      experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-    });
-
+    readerEl.innerHTML = '<video id="scanner-video" playsinline muted></video>';
+    const hints = new Map();
+    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+      ZXing.BarcodeFormat.EAN_13,
+      ZXing.BarcodeFormat.EAN_8,
+      ZXing.BarcodeFormat.UPC_A,
+      ZXing.BarcodeFormat.UPC_E,
+    ]);
+    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+    scanner = new ZXing.BrowserMultiFormatReader(hints, 200);
     try {
       scanning = true;
-      await scanner.start(
-        { facingMode: "environment" },
-        {
-          fps: 15,
-          // Wide box: book barcodes are wide and short, and the
-          // ISBN one sits beside a price barcode.
-          qrbox: (viewWidth, viewHeight) => ({
-            width: Math.floor(viewWidth * 0.92),
-            height: Math.floor(Math.min(viewHeight * 0.45, 240)),
-          }),
-          videoConstraints: {
-            facingMode: "environment",
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
-          },
-        },
-        onDecoded,
-        () => {} // per-frame decode misses are normal
-      );
       status.textContent = "Looking for a barcode…";
+      await scanner.decodeFromConstraints(
+        { video: { facingMode: "environment",
+                   width: { ideal: 1920 }, height: { ideal: 1080 } } },
+        "scanner-video",
+        (result) => { if (result && scanning) onDecoded(result.getText()); }
+      );
     } catch (error) {
       scanning = false;
       console.error("Scanner failed:", error);
